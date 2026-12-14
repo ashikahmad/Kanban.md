@@ -71,14 +71,34 @@
                 else seg.append(dot(serviceState), el('strong', '', stateText[serviceState]));
                 left.append(seg);
             } else if (source.kind === 'draft') {
-                // An untitled board: say it is only in this browser, and offer to save it to a folder.
+                // A draft: say it is only in this browser, and offer to save it to a folder.
                 const seg = el('span', 'status-seg');
                 seg.title = t('draft.where');
-                seg.append(el('strong', 'status-badge', t('draft.notSaved')), el('span', 'status-label', source.label));
+                const badge = el('strong', 'status-badge');
+                badge.innerHTML = DB_ICON;
+                badge.append(t('draft.status'));
+                seg.append(badge, el('span', 'status-label', t('draft.statusText')));
                 const save = el('button', 'btn btn-ghost btn-sm status-chip', t('draft.saveAs'));
                 save.type = 'button';
-                save.addEventListener('click', saveDraftAs);
+                save.addEventListener('click', openSaveAsDialog);
                 left.append(seg, save);
+            } else if (source.kind === 'folder') {
+                // A folder: its name; opened read-only (the browser wants a new OK to edit it), a lock and the way to edit.
+                const seg = el('span', 'status-seg');
+                const badge = el('strong', 'status-badge');
+                badge.innerHTML = FOLDER_ICON;
+                badge.append(t('status.folder'));
+                seg.append(badge, el('span', 'status-label', source.label));
+                left.append(seg);
+                if (!source.writable) {
+                    const lock = el('span', 'status-seg status-warn');
+                    lock.innerHTML = LOCK_ICON;
+                    lock.append(t('perm.status'));
+                    const allow = el('button', 'btn btn-ghost btn-sm status-chip', t('perm.allow'));
+                    allow.type = 'button';
+                    allow.addEventListener('click', allowEditCurrent);
+                    left.append(lock, allow);
+                }
             } else if (source.writable) {
                 if (source.label) { const seg = el('span', 'status-seg'); seg.append(el('span', 'status-label', source.label)); left.append(seg); }
             } else {
@@ -108,7 +128,7 @@
             // Right: a writable board says when it was last checked; a read-only one is a snapshot, so its read time
             // is also the button that reads it again (see refreshBoard).
             let sync;
-            if (source && !source.writable && sourceOpenedAt) {
+            if (source && !source.writable && source.kind !== 'folder' && sourceOpenedAt) {
                 const time = new Date(sourceOpenedAt).toLocaleTimeString();
                 sync = el('button', 'status-sync status-refresh' + (refreshing ? ' is-busy' : ''));
                 sync.type = 'button';

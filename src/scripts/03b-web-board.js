@@ -47,6 +47,7 @@
                 return false;
             }
             webNotice = null;
+            src.boardId = await rememberBoard({ kind: 'web', href: place.href, name: place.label });
             useSource(src);
             await loadKanbanFile();
             showBoardView(false);
@@ -77,7 +78,7 @@
             webNotice = null;
             stripBoardParam();
             renderWelcomeScreen();
-            await tryRestorePreviousDirectory();
+            await restoreOpenBoards();
         }
 
         function showWebNotice(notice) {

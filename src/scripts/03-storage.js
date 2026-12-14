@@ -12,339 +12,62 @@
             });
         }
 
-        async function saveDirectoryHandle(handle, customName = null) {
+        // The edit permission of a remembered folder: 'granted', 'prompt' or 'denied'. Asking (`ask`) needs a click.
+        async function folderPermission(handle, { ask = false, mode = 'readwrite' } = {}) {
+            if (!handle) return 'denied'; // a folder this visit cannot reach (its handle could not be stored)
+            if (typeof handle.queryPermission !== 'function') return 'granted'; // the test harness's stand-in folder
             try {
-                const db = await openDB();
-                const transaction = db.transaction(STORE_NAME, 'readwrite');
-                const store = transaction.objectStore(STORE_NAME);
-
-                // Get existing projects
-                const getRequest = store.get(PROJECTS_KEY);
-                const projects = await new Promise((resolve, reject) => {
-                    getRequest.onsuccess = () => resolve(getRequest.result || []);
-                    getRequest.onerror = () => reject(getRequest.error);
-                });
-
-                // Get project name (directory name)
-                const projectName = handle.name;
-
-                // Check if project already exists
-                const existingIndex = projects.findIndex(p => p.name === projectName);
-                const isNewProject = existingIndex < 0;
-
-                // Ask for custom name for new projects if not provided
-                let finalCustomName = customName;
-                if (isNewProject && customName === null) { // '' = no custom name, without asking (Save as of an unnamed draft)
-                    finalCustomName = prompt(t('prompt.projectName', {name: projectName})) || '';
-                }
-
-                const projectData = {
-                    handle: handle,
-                    name: projectName,
-                    customName: finalCustomName || (existingIndex >= 0 ? projects[existingIndex].customName : ''),
-                    lastAccessed: Date.now()
-                };
-                store.put('folder', LAST_BOARD_KEY); // a folder was opened: it, not a draft, reopens next time
-
-                if (existingIndex >= 0) {
-                    // Update existing project (keep custom name if not changing)
-                    projectData.customName = customName !== null ? customName : projects[existingIndex].customName;
-                    projects[existingIndex] = projectData;
-                } else {
-                    // Add new project at the beginning
-                    projects.unshift(projectData);
-                }
-
-                // Keep only MAX_RECENT_PROJECTS
-                const recentProjects = projects.slice(0, MAX_RECENT_PROJECTS);
-
-                // Save updated list
-                store.put(recentProjects, PROJECTS_KEY);
-
-                await new Promise((resolve, reject) => {
-                    transaction.oncomplete = resolve;
-                    transaction.onerror = () => reject(transaction.error);
-                });
-
-                console.log('Project saved to recent list:', projectData.customName || projectName);
-                updateProjectSelector();
-            } catch (error) {
-                console.error('Failed to save directory handle:', error);
+                const state = await handle.queryPermission({ mode });
+                if (state === 'granted' || !ask) return state;
+                return await handle.requestPermission({ mode });
+            } catch (e) {
+                console.warn('Permission check failed:', e);
+                return 'denied';
             }
         }
 
-        async function loadRecentProjects() {
-            try {
-                const db = await openDB();
-                const transaction = db.transaction(STORE_NAME, 'readonly');
-                const store = transaction.objectStore(STORE_NAME);
-                const request = store.get(PROJECTS_KEY);
-
-                return new Promise((resolve, reject) => {
-                    request.onsuccess = () => resolve(request.result || []);
-                    request.onerror = () => reject(request.error);
-                });
-            } catch (error) {
-                console.error('Failed to load recent projects:', error);
-                return [];
-            }
-        }
-
-        async function loadDirectoryHandle() {
-            try {
-                const projects = await loadRecentProjects();
-                // Return the most recent project (first in list)
-                return projects.length > 0 ? projects[0].handle : null;
-            } catch (error) {
-                console.error('Failed to load directory handle:', error);
-                return null;
-            }
-        }
-
-        async function verifyPermission(handle) {
-            const options = { mode: 'readwrite' };
-            if ((await handle.queryPermission(options)) === 'granted') {
-                return true;
-            }
-            if ((await handle.requestPermission(options)) === 'granted') {
-                return true;
-            }
-            return false;
-        }
-
-        // Update project selector dropdown
+        // The board list and the menus follow the open board (03h-boards.js). Kept under its old name: the
+        // sources call it after they open.
         async function updateProjectSelector() {
             if (typeof updateOrderingMenu === 'function') updateOrderingMenu();
             if (typeof updateHousekeepingBar === 'function') updateHousekeepingBar();
-            const projects = await loadRecentProjects();
-            const drafts = await loadDrafts();
-            const selectorBox = document.getElementById('projectDd');
-            const renameBtn = document.getElementById('renameProjectBtn');
-            const deleteBtn = document.getElementById('deleteProjectBtn');
-
-            if (projects.length > 0 || drafts.length > 0) {
-                selectorBox.style.display = 'block';
-
-                // Only mark as selected if kanban is actually loaded
-                const isKanbanLoaded = document.getElementById('kanbanView').style.display !== 'none';
-                const currentProject = (isKanbanLoaded && folderHandle()) ? folderHandle().name : '';
-
-                // Show/hide rename and delete buttons (they act on the open folder; rename also names a draft,
-                // which has its own Discard item instead of Remove from list)
-                const draftId = isKanbanLoaded ? openDraftId() : null;
-                renameBtn.style.display = isKanbanLoaded && (folderHandle() || draftId) ? 'inline-flex' : 'none';
-                deleteBtn.style.display = isKanbanLoaded && folderHandle() ? 'inline-flex' : 'none';
-
-                // Add empty option if no project is loaded (a web board is not one of them)
-                const options = [];
-                if (!currentProject && !draftId) options.push({ value: '', label: t('projects.select') });
-                let selectedValue = '';
-                projects.forEach((p, idx) => {
-                    const date = new Date(p.lastAccessed).toLocaleDateString('fr-FR');
-                    const displayName = p.customName || p.name;
-                    const details = p.customName ? ` (📁 ${p.name})` : '';
-                    if (isKanbanLoaded && p.name === currentProject) selectedValue = String(idx);
-                    options.push({ value: String(idx), label: `${displayName}${details} - ${date}` });
-                });
-                // Untitled boards (03g-drafts.js) come after the folders; their values start with "d:"
-                drafts.forEach((d) => {
-                    if (d.id === draftId) selectedValue = 'd:' + d.id;
-                    options.push({ value: 'd:' + d.id, label: `${d.name} (${t('draft.notSaved')}) - ${new Date(d.lastAccessed).toLocaleDateString('fr-FR')}` });
-                });
-                ddSetOptions('projectSelector', options);
-                ddSetValue('projectSelector', selectedValue, true);
-            } else {
-                selectorBox.style.display = 'none';
-                renameBtn.style.display = 'none';
-                deleteBtn.style.display = 'none';
-            }
-        }
-
-        // Switch to a different project
-        async function switchProject(projectIndex) {
-            try {
-                const projects = await loadRecentProjects();
-                if (projectIndex >= 0 && projectIndex < projects.length) {
-                    const project = projects[projectIndex];
-
-                    // Verify permission
-                    if (await verifyPermission(project.handle)) {
-                        useSource(folderSource(project.handle));
-
-                        // Update last accessed time and save
-                        await saveDirectoryHandle(project.handle);
-
-                        // Load the project
-                        await loadKanbanFile();
-
-                        showBoardView(true);
-
-                        // Update project selector now that kanban is visible
-                        await updateProjectSelector();
-
-                        showNotification(t('notif.projectLoaded', {name: project.customName || project.name}), 'success');
-                    } else {
-                        showNotification(t('notif.permissionDenied'), 'error');
-                    }
-                }
-            } catch (error) {
-                console.error('Error switching project:', error);
-                showNotification(t('notif.projectError'), 'error');
-            }
-        }
-
-        // Rename current project
-        async function renameCurrentProject() {
-            if (openDraftId()) return renameCurrentDraft();
-            const folder = folderHandle();
-            if (!folder) return;
-
-            try {
-                const projects = await loadRecentProjects();
-                const currentProject = projects.find(p => p.name === folder.name);
-
-                if (currentProject) {
-                    const currentName = currentProject.customName || currentProject.name;
-                    const newName = prompt(t('prompt.renameProject'), currentName);
-
-                    if (newName !== null && newName.trim() !== currentName) {
-                        await saveDirectoryHandle(folder, newName.trim());
-                        showNotification(t('notif.projectRenamed'), 'success');
-                    }
-                }
-            } catch (error) {
-                console.error('Error renaming project:', error);
-                showNotification(t('notif.renameError'), 'error');
-            }
-        }
-
-        // Delete current project from recent list
-        async function deleteCurrentProject() {
-            const folder = folderHandle();
-            if (!folder) return;
-
-            try {
-                const projects = await loadRecentProjects();
-                const currentProject = projects.find(p => p.name === folder.name);
-
-                if (currentProject) {
-                    const displayName = currentProject.customName || currentProject.name;
-
-                    if (confirm(t('confirm.deleteProject', {name: displayName}))) {
-                        // Remove from projects list
-                        const updatedProjects = projects.filter(p => p.name !== folder.name);
-
-                        // Save updated list to IndexedDB
-                        const db = await openDB();
-                        const transaction = db.transaction(STORE_NAME, 'readwrite');
-                        const store = transaction.objectStore(STORE_NAME);
-                        store.put(updatedProjects, PROJECTS_KEY);
-
-                        await new Promise((resolve, reject) => {
-                            transaction.oncomplete = resolve;
-                            transaction.onerror = () => reject(transaction.error);
-                        });
-
-                        // Clear current project and show welcome screen
-                        useSource(null);
-                        tasks = [];
-
-                        document.getElementById('kanbanView').style.display = 'none';
-                        document.getElementById('filterBar').style.display = 'none';
-                        document.getElementById('newTaskBtn').style.display = 'none';
-                        document.getElementById('archiveBtn').style.display = 'none';
-                        document.getElementById('manageColsBtn').style.display = 'none';
-                        document.getElementById('welcomeScreen').style.display = 'block';
-
-                        await updateProjectSelector();
-                        showNotification(t('notif.projectDeleted'), 'success');
-                    }
-                }
-            } catch (error) {
-                console.error('Error deleting project:', error);
-                showNotification(t('notif.renameError'), 'error');
-            }
-        }
-
-        // Try to restore previous directory on page load
-        async function tryRestorePreviousDirectory() {
-            const savedHandle = await loadDirectoryHandle();
-            console.log('Attempting to restore previous directory:', savedHandle ? savedHandle.name : 'none');
-
-            if (savedHandle) {
-                try {
-                    // Verify we still have permission
-                    console.log('Verifying permissions...');
-                    if (await verifyPermission(savedHandle)) {
-                        console.log('Permission granted, loading kanban file...');
-                        useSource(folderSource(savedHandle));
-                        await loadKanbanFile();
-
-                        showBoardView(true);
-
-                        showNotification(t('notif.projectRestored'), 'success');
-                        await updateProjectSelector(); // Show project selector
-                        console.log('Project restored successfully');
-                        return true;
-                    } else {
-                        console.log('Permission denied or cancelled');
-                    }
-                } catch (error) {
-                    console.error('Could not restore previous directory:', error);
-                }
-            }
-            // Even if no project is loaded, update selector to show recent projects
-            await updateProjectSelector();
-            return false;
+            await refreshBoardList();
         }
 
         // Initialize on page load
         window.addEventListener('DOMContentLoaded', async () => {
             const param = boardParam();
             renderStatusBar(); // on a served page the bar shows from the start
+            await loadBoards(); // moves the old recent-projects and drafts lists into the board list once
             // An explicit ?board= wins: "Open from a web address" on a served page reloads it with that address.
             if (param !== null) await openBoardParam(param); // a board from the web (03b-web-board.js)
             else if (window.KANBANMD_SERVICE) await openServiceBoard(window.KANBANMD_SERVICE); // served by kanbanmd serve (03d-service.js)
-            else if (!(await tryRestoreDraft())) await tryRestorePreviousDirectory(); // the last untitled board (03g-drafts.js), else the last folder
-
-            // Add event listener for project selector
-            document.getElementById('projectSelector').addEventListener('change', async (e) => {
-                if (e.target.value.startsWith('d:')) { await switchToDraft(e.target.value.slice(2)); return; }
-                const projectIndex = parseInt(e.target.value);
-                if (!isNaN(projectIndex)) {
-                    await switchProject(projectIndex);
-                }
-            });
+            else await restoreOpenBoards(); // the board used last, else a fresh draft (03h-boards.js)
         });
 
-        // Select folder
-        // Without the File System Access API (Firefox, Safari, iOS) folders cannot be opened; say what still works.
-        document.getElementById('selectFolderBtn').addEventListener('click', async () => {
-            if (!('showDirectoryPicker' in window)) { pickFolderFiles(); return; } // read-only (03c-picked-folder.js)
+        // Menu "Open folder…". Without the File System Access API (Firefox, Safari, iOS) a folder can only be read:
+        // see 03c-picked-folder.js. Returns true when a folder was opened.
+        async function pickFolder() {
+            if (!('showDirectoryPicker' in window)) { pickFolderFiles(); return false; } // read-only (03c-picked-folder.js)
+            let picked;
             try {
                 // Start in last used directory if available
-                const options = {};
-                if (folderHandle()) {
-                    options.startIn = folderHandle();
-                }
-
-                const picked = await window.showDirectoryPicker(options);
-                useSource(folderSource(picked));
-                await saveDirectoryHandle(picked); // Save for next time
-                await loadKanbanFile();
-
-                showBoardView(true);
-
-                // Update project selector now that kanban is visible
-                await updateProjectSelector();
-
-                showNotification(t('notif.folderLoaded'), 'success');
+                picked = await window.showDirectoryPicker(folderHandle() ? { startIn: folderHandle(), mode: 'readwrite' } : { mode: 'readwrite' });
             } catch (error) {
                 if (error.name !== 'AbortError') {
                     showNotification(t('notif.folderError'), 'error');
                     console.error(error);
                 }
+                return false;
             }
-        });
-
-        // Load kanban.md file
+            try {
+                await openFolderHandle(picked);
+                showNotification(t('notif.folderLoaded'), 'success');
+                return true;
+            } catch (error) {
+                showNotification(t('notif.folderError'), 'error');
+                console.error(error);
+                return false;
+            }
+        }
+        document.getElementById('selectFolderBtn').addEventListener('click', () => { pickFolder(); });

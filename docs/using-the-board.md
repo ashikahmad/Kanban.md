@@ -61,22 +61,27 @@ Archiving moves a task from `kanban.md` into `archive.md`. It is always a manual
 - **Restore** puts a task back in its original column with its metadata intact.
 - You can organise the archive in sections (by month or by sprint, for example).
 
-## Several projects
+## Several boards
 
-![Project switcher](images/multi-project.jpg)
-*The project switcher, with custom names.*
+![Board switcher](images/multi-project.jpg)
+*The board switcher in the top bar.*
 
-The app remembers your last 10 project folders. Switch between them from the dropdown in the top bar. The last project reopens automatically, and you never need to pick the folder again (the browser may ask you to confirm access). Rename a project from the burger menu → **Rename project**. The bottom of the burger menu links to the Kanban.md website and to its source on GitHub.
+- **A board's name is its `# title`**, the first line of `kanban.md`. Every browser, agent and git sees the same name. A board with no title (or the generator's `# Kanban Board`) shows as *Untitled*, with its folder under the name so several untitled boards can be told apart. Burger menu → **Rename board** rewrites that line and nothing else. A name you gave a project in an older version is written into its `# title` once, the first time you open it.
+- **Open boards.** The dropdown in the top bar lists the boards you have open (drafts, folders and web boards), newest first, each with its type, where it lives, and a × to close it. Its footer starts a **New draft board**, opens a folder, or opens a board from a web address. Open boards come back after a reload, and the board you used last reopens. Closing the last open board starts a fresh draft.
+- **☰ › Open recent** lists the boards you closed, newest first, with when you last opened them. A lock beside a folder means Chrome or Edge wants a new OK before the app may edit it again: picking it asks first, and **Open read-only** shows it without that permission (the status bar then has **Allow edit**). A folder with a "!" is one Firefox or Safari cannot remember between visits: pick it again to open it. **Clear recent** forgets closed folders and web boards, never drafts, since those only live in this browser.
+- **Remove from list** (burger menu) forgets a folder or web board; its files stay where they are.
 
-## Untitled boards
+The bottom of the burger menu links to the Kanban.md website and to its source on GitHub.
 
-Start a board before you know where it should live, like an untitled document in an editor: burger menu → **New untitled board**, or the link under **Get Started**.
+## Draft boards
 
-- **Saved as you go.** An untitled board is saved on every edit, just like a folder board, but in your browser's own storage instead of files. It survives a reload or a closed tab, and the last board you used (untitled or not) reopens on its own. Untitled boards are listed in the project dropdown as *Not saved*.
-- **Save as…** (burger menu, or the button in the status bar) writes the board's files into a folder you pick and opens that folder: from then on it is an ordinary project. The folder must not already hold a `kanban.md`, so no board is ever overwritten. A board you renamed keeps that name in the project list.
-- **Firefox and Safari** cannot write to a folder, so **Save as…** downloads `kanban.md` and `archive.md` instead. Put them in a folder and open it (read-only, or with `kanbanmd serve` to edit). The untitled board stays until you discard it.
-- **Rename** it from the burger menu → **Rename project**; **Discard untitled board** deletes it.
-- **Only in this browser.** Clearing the site's data deletes untitled boards. AI agents, the `kanbanmd` CLI and the MCP server work on files, so they cannot see an untitled board until you save it to a folder.
+Start a board before you know where it should live, like an untitled document in an editor: burger menu or board dropdown → **New draft board**. Your first visit lands on an empty draft, so you can add tasks right away.
+
+- **Saved as you go.** A draft is saved on every edit, just like a folder board, but in your browser's own storage instead of files. It survives a reload or a closed tab. Drafts are called *Untitled 1*, *Untitled 2*, … until you rename them. The status bar says *Draft · Saved in this browser only*.
+- **Save as…** (burger menu, or the button in the status bar) asks for the board's name, writes it as the `# title`, then writes `kanban.md` and `archive.md` into a folder you pick and opens that folder: from then on it is an ordinary folder board and the draft copy is removed. The folder can be called anything, but must not already hold a `kanban.md`, so no board is ever overwritten.
+- **Firefox and Safari** cannot write to a folder, so **Save as…** downloads `kanban.md` and `archive.md` instead. Put them in a folder and open it (read-only, or with `kanbanmd serve` to edit). The draft stays until you delete it.
+- **Delete draft board** (burger menu) asks first and offers **Save as… first**.
+- **Only in this browser.** Clearing the site's data deletes drafts. AI agents, the `kanbanmd` CLI and the MCP server work on files, so they cannot see a draft until you save it to a folder.
 
 ## Live editing with other tools
 
@@ -113,7 +118,7 @@ Add `?board=` and the address of a `kanban.md` to the app's address to open that
 
 ## The top bar
 
-- **☰ Burger menu** (left): Archives, Columns, Folder, Open from a web address, Rename project, Remove project from list, Language, a link to the Kanban.md website, and the optional features above.
-- **Project switcher**, **search** and **filters**.
+- **☰ Burger menu** (left): New draft board, Open folder, Open from a web address, Open recent, Save as (drafts), Archives, Columns, Rename board, Delete draft board or Remove from list, Language, a link to the Kanban.md website, and the optional features above.
+- **Board switcher** (the open boards), **search** and **filters**.
 - **+ Task** creates a task.
 - **◐ Theme** (right).

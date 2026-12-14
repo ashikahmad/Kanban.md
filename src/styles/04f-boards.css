@@ -1,0 +1,60 @@
+/* Board switcher (header dropdown of open boards), ☰ › Open recent, board dialogs, the draft intro strip (03h-boards.js) */
+.board-switch { min-width: 0; }
+.board-trigger { max-width: 260px; min-width: 0; gap: var(--s-2); }
+.board-trigger .ic { color: var(--c-muted); flex: none; }
+.board-trigger-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-menu { top: calc(100% + var(--s-2)); left: 0; width: 360px; max-width: calc(100vw - 2 * var(--s-3)); padding: var(--s-1); max-height: min(70vh, 560px); overflow-y: auto; }
+.menu-group { padding: var(--s-2) var(--s-3) var(--s-1); font-size: var(--fs-xs); font-weight: 600; color: var(--c-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.bm-row { display: flex; align-items: center; gap: 2px; }
+.bm-row .bm-item { flex: 1 1 auto; min-width: 0; }
+.bm-item { height: auto; min-height: 40px; padding-top: var(--s-1); padding-bottom: var(--s-1); }
+.bm-item.is-current { background: var(--c-accent-soft); }
+.bm-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.bm-name { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.bm-name-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bm-sub, .bm-when { font-size: var(--fs-xs); color: var(--c-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bm-when { flex: none; }
+.bm-close { flex: none; width: 28px; height: 28px; color: var(--c-faint); }
+.bm-close:hover { color: var(--c-text); }
+.menu-item.bm-new { color: var(--c-accent); font-weight: 500; }
+.menu-item.bm-new .ic { color: inherit; }
+.menu-item.bm-clear { color: var(--c-muted); }
+.bm-hint { margin: var(--s-1) var(--s-3) var(--s-2); font-size: var(--fs-xs); line-height: 1.45; color: var(--c-faint); }
+.ic.ic-warn { color: var(--c-warn); width: 13px; height: 13px; flex: none; }
+
+/* ☰ › Open recent: a submenu that opens on click, beside the menu (below it on narrow screens) */
+.menu-sub { position: relative; }
+.menu-sub .sub-chev { margin-left: auto; width: 12px; height: 12px; }
+#recentBtn.is-on { background: var(--c-hover); }
+.sub-menu { top: -4px; left: calc(100% + var(--s-2)); width: 340px; max-width: calc(100vw - 2 * var(--s-3)); padding: var(--s-1); max-height: min(70vh, 520px); overflow-y: auto; }
+@media (max-width: 640px) {
+    .sub-menu { position: static; width: auto; box-shadow: none; padding: 0 0 0 var(--s-3); max-height: 50vh; }
+}
+
+/* Board dialogs */
+.bd-title { display: flex; align-items: center; gap: var(--s-2); }
+.bd-title .ic-warn { width: 18px; height: 18px; }
+.bd-body { display: flex; flex-direction: column; gap: var(--s-3); font-size: var(--fs-sm); line-height: 1.5; }
+.bd-body p { margin: 0; }
+.bd-body code { font-size: 0.92em; }
+.bd-hint { margin-top: calc(var(--s-2) * -1) !important; font-size: var(--fs-xs); color: var(--c-faint); }
+.bd-note { display: flex; gap: var(--s-2); align-items: flex-start; padding: var(--s-2) var(--s-3); border: 1px solid var(--c-border); border-radius: var(--r-sm); color: var(--c-muted); }
+.bd-note .ic { flex: none; margin-top: 2px; }
+.bd-note--ok { border-color: var(--c-ok); color: var(--c-text); }
+.bd-note--ok .ic { color: var(--c-ok); }
+
+/* Status bar: a read-only folder's lock */
+.status-warn { color: var(--c-warn); }
+.status-warn .ic, .status-badge .ic { width: 14px; height: 14px; }
+
+/* An empty draft explains itself above the columns */
+.draft-intro { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); margin: var(--s-3) var(--s-4) 0; padding: var(--s-4); border: 1px solid var(--c-border); border-radius: var(--r-md); background: var(--c-card); }
+.draft-intro-art { flex: none; width: 40px; height: 40px; fill: var(--c-accent-soft); stroke: var(--c-accent); stroke-width: 1.6; stroke-linecap: round; }
+.draft-intro-art path { fill: none; }
+.draft-intro-text { flex: 1 1 320px; display: flex; flex-direction: column; gap: 2px; }
+.draft-intro-text strong { font-size: var(--fs-md); }
+.draft-intro-text span { color: var(--c-muted); font-size: var(--fs-sm); line-height: 1.5; }
+.draft-intro-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+@media (max-width: 640px) {
+    .board-menu { left: auto; right: 0; }
+}

@@ -14,10 +14,14 @@
         <div class="menu-wrap">
             <button class="btn btn-ghost btn-icon" id="moreMenuBtn" onclick="toggleMoreMenu(event)" aria-haspopup="true" aria-expanded="false" title="Menu" aria-label="Menu"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
             <div class="popover" id="moreMenu" onclick="event.stopPropagation()">
+                <button id="newBoardBtn" class="menu-item" onclick="closeMenus(); newUntitledBoard()"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h5l3 3v8H4zM8 7.5v4M6 9.5h4"/></svg><span class="mi-label">New draft board</span></button>
                 <button id="selectFolderBtn" class="menu-item" onclick="closeMenus()"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg><span class="mi-label">Folder</span></button>
                 <button id="openUrlBtn" class="menu-item" onclick="closeMenus(); openBoardFromUrl()"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12"/></svg><span class="mi-label">Open from a web address…</span></button>
-                <button id="newBoardBtn" class="menu-item" onclick="closeMenus(); newUntitledBoard()"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h6l3 3v8h-9zM8 7v5M5.5 9.5h5"/></svg><span class="mi-label">New untitled board</span></button>
-                <button id="saveAsBtn" class="menu-item" style="display: none;" onclick="closeMenus(); saveDraftAs()"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h9l2 2v9h-11zM5 2.5v4h6v-4M5 13.5v-4h6v4"/></svg><span class="mi-label">Save as…</span></button>
+                <div class="menu-sub">
+                    <button id="recentBtn" class="menu-item" onclick="toggleRecentMenu(event)" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg><span class="mi-label">Open recent</span><svg class="ic sub-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 4l4 4-4 4"/></svg></button>
+                    <div class="popover sub-menu" id="recentMenu" onclick="event.stopPropagation()"></div>
+                </div>
+                                <button id="saveAsBtn" class="menu-item" style="display: none;" onclick="closeMenus(); openSaveAsDialog()"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h9l2 2v9h-11zM5 2.5v4h6v-4M5 13.5v-4h6v4"/></svg><span class="mi-label">Save as…</span></button>
                 <button id="serviceBackBtn" class="menu-item" style="display: none;" onclick="closeMenus(); backToServiceBoard()"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5M5.5 8H14"/></svg><span class="mi-label">Back to served board</span></button>
                 <button id="pickedEditBtn" class="menu-item" style="display: none;" onclick="closeMenus(); openServeHelp()"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L5 14H2v-3z"/></svg><span class="mi-label">Edit with kanbanmd</span></button>
                 <div class="menu-sep"></div>
@@ -29,9 +33,8 @@
                 <button id="backlogOpenBtn" class="menu-item" style="display: none;" onclick="closeMenus(); openBacklogModal()"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12v3H2zM3 6.5v6h10v-6M6.5 9h3"/></svg><span class="mi-label">Open backlog</span></button>
                 <button id="backlogToggleBtn" class="menu-item" style="display: none;" onclick="closeMenus(); toggleBacklogFile()"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h7l3 3v8H3zM10 2.5v3h3M5.5 9h5M5.5 11.5h5"/></svg><span class="mi-label">Backlog file</span></button>
                 <div class="menu-sep"></div>
-                <button id="renameProjectBtn" class="menu-item" style="display: none;" title="Rename project" onclick="closeMenus(); renameCurrentProject()"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L5 14H2v-3z"/></svg><span class="mi-label">Rename project</span></button>
-                <button id="deleteProjectBtn" class="menu-item danger" style="display: none;" title="Delete project" onclick="closeMenus(); deleteCurrentProject()"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.5 8.5h5l.5-8.5"/></svg><span class="mi-label">Delete project</span></button>
-                <button id="discardDraftBtn" class="menu-item danger" style="display: none;" onclick="closeMenus(); discardCurrentDraft()"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.5 8.5h5l.5-8.5"/></svg><span class="mi-label">Discard untitled board</span></button>
+                <button id="renameProjectBtn" class="menu-item" style="display: none;" title="Rename board" onclick="closeMenus(); openRenameDialog()"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L5 14H2v-3z"/></svg><span class="mi-label">Rename board</span></button>
+                <button id="deleteProjectBtn" class="menu-item danger" style="display: none;" title="Remove from list" onclick="closeMenus(); confirmDeleteBoard()"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.5 8.5h5l.5-8.5"/></svg><span class="mi-label">Remove from list</span></button>
                 <div class="menu-sep"></div>
                 <div class="menu-row"><span class="menu-label"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12"/></svg><span id="languageLabel">Language</span></span>
                     <div class="dd dd-field dd-compact">
@@ -46,10 +49,9 @@
             </div>
         </div>
         <h1><svg class="app-logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.5" style="fill:var(--logo-tile);stroke:var(--logo-ring)" stroke-width="1.5"/><g style="stroke:var(--logo-hash)" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M15.4 12.8 14.4 26.4M20 12.8 19 26.4M12 17.2h10.8M11.6 22.4h10.8"/></g><rect x="26.5" y="12" width="11" height="40" rx="3" style="fill:var(--logo-tall)"/><rect x="42" y="12" width="11" height="28" rx="3" style="fill:var(--logo-short)"/></svg><span id="headerTitle">Kanban.md</span></h1>
-        <div class="dd dd-field dd-compact" id="projectDd" style="display: none;">
-            <input type="hidden" id="projectSelector">
-            <button type="button" class="dd-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Project"></button>
-            <div class="dd-menu" role="listbox"></div>
+        <div class="menu-wrap board-switch" id="boardSwitch" style="display: none;">
+            <button type="button" class="btn btn-secondary board-trigger" id="boardMenuBtn" onclick="toggleBoardMenu(event)" aria-haspopup="true" aria-expanded="false"></button>
+            <div class="popover board-menu" id="boardMenu" onclick="event.stopPropagation()"></div>
         </div>
         <div id="filterBar">
             <div class="filter-row">
@@ -102,7 +104,20 @@
 
     <div id="kanbanView" style="display: none;">
         <div id="debugInfo" class="debug-info" style="display: none;"></div>
+        <div id="draftIntro" class="draft-intro" style="display: none;"></div>
         <div class="kanban-board" id="kanbanBoard"></div>
+    </div>
+
+    <!-- Board dialogs: Save as, rename, delete, allow editing, pick again (03h-boards.js) -->
+    <div id="boardDialog" class="modal" role="dialog" aria-modal="true">
+        <div class="modal-content narrow">
+            <div class="modal-header">
+                <h2 id="boardDialogTitle" class="bd-title"></h2>
+                <button class="close-btn" id="boardDialogClose" onclick="closeBoardDialog()" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body bd-body" id="boardDialogBody"></div>
+            <div class="actions" id="boardDialogActions"></div>
+        </div>
     </div>
 
     <!-- Modal Task Detail -->

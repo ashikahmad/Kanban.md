@@ -83,6 +83,7 @@
             });
             appendArchiveRail(board);
             updateHousekeepingBar();
+            updateDraftIntro(); // an empty draft explains itself (03g-drafts.js)
         }
 
         // A column name's leading emoji (flags and skin tones included; (c), (R) and TM are text) and the words after it.

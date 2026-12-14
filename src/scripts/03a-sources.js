@@ -16,14 +16,15 @@
             return (h >>> 0).toString(16) + ':' + text.length;
         }
 
-        // The project folder, through the File System Access API.
-        function folderSource(dirHandle) {
+        // The project folder, through the File System Access API. `readOnly`: the browser gave read access only
+        // (a remembered folder whose edit permission was not granted again): shown, never written.
+        function folderSource(dirHandle, { readOnly = false } = {}) {
             const file = async (name) => {
                 try { return await (await dirHandle.getFileHandle(name)).getFile(); }
                 catch (e) { if (e.name === 'NotFoundError') return null; throw e; }
             };
             return {
-                kind: 'folder', key: dirHandle.name, label: dirHandle.name, writable: true, handle: dirHandle,
+                kind: 'folder', key: dirHandle.name, label: dirHandle.name, writable: !readOnly, handle: dirHandle,
                 async read(name) {
                     const f = await file(name);
                     return f ? { text: await f.text(), version: f.lastModified } : null;
@@ -33,6 +34,7 @@
                     return f ? f.lastModified : null;
                 },
                 async write(name, text) {
+                    if (readOnly) throw new Error('This board is read-only');
                     const writable = await (await dirHandle.getFileHandle(name, { create: true })).createWritable();
                     await writable.write(text);
                     await writable.close();

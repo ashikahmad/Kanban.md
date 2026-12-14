@@ -47,14 +47,15 @@
 
         // A folder with no kanban.md: start it with an empty board and archive.
         async function createDefaultFiles() {
-            showNotification(t('notif.initializingFolder'), 'success');
+            const quiet = source.kind === 'draft'; // a new draft board says so itself
+            if (!quiet) showNotification(t('notif.initializingFolder'), 'success');
             console.log('kanban.md not found, creating default files...');
             try {
                 currentKanbanContent = createDefaultBoardContent();
                 await source.write('kanban.md', currentKanbanContent);
                 await source.write('archive.md', createDefaultArchiveContent(archiveStrings()));
 
-                showNotification(t('notif.filesInitialized'), 'success');
+                if (!quiet) showNotification(t('notif.filesInitialized'), 'success');
 
                 parseMarkdown(currentKanbanContent);
                 updateAutocomplete();
