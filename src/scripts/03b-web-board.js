@@ -1,8 +1,8 @@
         // ===== Boards from the web (?board=<url>) =====
         // A board on the page's own site opens at once. One on another site asks first, since opening it makes
         // the browser contact that site. Either way it is read-only: no edit controls, and nothing is saved.
-        // The ask and any error show on the start screen (webNotice), so they survive a language switch.
-        let webNotice = null; // { kind: 'confirm' | 'error', place, code?, status? }
+        // The ask, the wait and any error replace the start screen (webNotice), so they survive a language switch.
+        let webNotice = null; // { kind: 'confirm' | 'loading' | 'error', place, code?, status?, folder? }
 
         function boardParam() { return new URLSearchParams(location.search).get('board'); }
 
@@ -37,6 +37,7 @@
 
         async function openWebBoard(place) {
             const src = webSource(place);
+            showWebNotice({ kind: 'loading', place }); // in place of the start screen while it downloads
             try {
                 const board = await src.read('kanban.md');
                 if (!board) throw webError('notFound');
@@ -46,7 +47,7 @@
                 showWebNotice({ kind: 'error', code: e.webCode || 'network', status: e.status, place });
                 return false;
             }
-            webNotice = null;
+            clearWebNotice();
             src.boardId = await rememberBoard({ kind: 'web', href: place.href, name: place.label });
             useSource(src);
             await loadKanbanFile();
@@ -81,34 +82,79 @@
             await restoreOpenBoards();
         }
 
-        function showWebNotice(notice) {
-            webNotice = notice;
+        // Drop the ask / wait / error, so the start screen is the plain one again whenever it next shows.
+        function clearWebNotice() {
+            if (!webNotice) return;
+            webNotice = null;
             renderWelcomeScreen();
         }
 
-        // The ask or the error, as the top of the start screen (see renderWelcomeScreen).
+        function showWebNotice(notice) {
+            webNotice = notice;
+            renderWelcomeScreen();
+            if (notice.kind === 'confirm') document.getElementById('webGateOpen')?.focus();
+        }
+
+        // The ask, the wait or the error, as a screen of its own in place of the start screen (see
+        // renderWelcomeScreen): one card, one decision, nothing else competing for attention.
         function webNoticeHtml() {
             if (!webNotice) return '';
-            const { kind, place, code, status } = webNotice;
+            const { kind, place, code, status, folder } = webNotice;
+            const host = place ? new URL(place.href).host : '';
+            const logo = document.querySelector('.app-logo');
+            const mark = logo ? `<span class="web-gate-mark" aria-hidden="true">${logo.outerHTML}</span>` : '';
             const where = place
-                ? `<p class="web-notice-url"><a href="${escapeHtml(place.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(place.label)}</a></p>`
+                ? `<div class="web-gate-source">
+                        <span class="web-gate-host"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4M8 1.8c1.8 1.9 2.6 3.9 2.6 6.2S9.8 12.3 8 14.2M8 1.8C6.2 3.7 5.4 5.7 5.4 8s.8 4.3 2.6 6.2"/></svg>${escapeHtml(t('web.from', { host }))}</span>
+                        <a class="web-gate-url" href="${escapeHtml(place.href)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(place.href)}">${escapeHtml(new URL(place.href).pathname)}</a>
+                    </div>`
                 : '';
-            if (kind === 'confirm') {
-                return `<div class="welcome-card web-notice">
-                    <h3>${escapeHtml(t('web.confirmTitle'))}</h3>
-                    <p>${escapeHtml(t('web.confirmText', { host: new URL(place.href).host }))}</p>
-                    ${where}
-                    <div class="web-notice-actions">
-                        <button class="btn btn-secondary" onclick="cancelWebBoard()">${escapeHtml(t('web.cancel'))}</button>
-                        <button class="btn btn-primary" onclick="confirmWebBoard()">${escapeHtml(t('web.confirmOpen'))}</button>
+            if (kind === 'loading') {
+                return `<section class="web-gate" aria-busy="true">
+                    <div class="web-gate-card">
+                        ${mark}
+                        <h2 class="web-gate-title"><span class="loading" aria-hidden="true"></span> ${escapeHtml(t('web.loading'))}</h2>
+                        ${where}
                     </div>
-                </div>`;
+                </section>`;
             }
-            return `<div class="welcome-card web-notice web-notice--error" role="alert">
-                <h3>${escapeHtml(t('web.errorTitle'))}</h3>
-                <p>${escapeHtml(t('web.error.' + code, { status: status || '' }))}</p>
-                ${where}
-            </div>`;
+            if (kind === 'confirm') {
+                return `<section class="web-gate" aria-labelledby="webGateTitle">
+                    <div class="web-gate-card">
+                        ${mark}
+                        <h2 class="web-gate-title" id="webGateTitle">${escapeHtml(t('web.confirmTitle'))}</h2>
+                        ${where}
+                        <p class="web-gate-text">${escapeHtml(t('web.confirmText', { host }))}</p>
+                        <div class="web-gate-actions">
+                            <button class="btn btn-secondary" onclick="cancelWebBoard()">${escapeHtml(t('web.cancel'))}</button>
+                            <button class="btn btn-primary" id="webGateOpen" onclick="confirmWebBoard()">${escapeHtml(t('web.confirmOpen'))}</button>
+                        </div>
+                    </div>
+                </section>`;
+            }
+            // A failed download can be tried again; a bad address or a file that is not a board cannot.
+            const retry = place && (code === 'network' || code === 'http')
+                ? `<button class="btn btn-primary" onclick="retryWebBoard()">${escapeHtml(t('web.retry'))}</button>` : '';
+            return `<section class="web-gate" role="alert">
+                <div class="web-gate-card web-gate-card--error">
+                    ${mark}
+                    <h2 class="web-gate-title">${escapeHtml(t('web.errorTitle'))}</h2>
+                    ${where}
+                    <p class="web-gate-text">${escapeHtml(t('web.error.' + code, { status: status || '' }))}</p>
+                    <div class="web-gate-actions">
+                        <button class="btn btn-ghost web-gate-back" onclick="cancelWebBoard()">${escapeHtml(t('web.backToStart'))}</button>
+                        <button class="btn ${retry ? 'btn-secondary' : 'btn-primary'}" onclick="${folder ? 'pickAnotherFolder()' : 'openBoardFromUrl()'}">${escapeHtml(t(folder ? 'web.otherFolder' : 'web.otherAddress'))}</button>
+                        ${retry}
+                    </div>
+                </div>
+            </section>`;
+        }
+
+        function pickAnotherFolder() { document.getElementById('selectFolderBtn').click(); }
+
+        function retryWebBoard() {
+            if (!webNotice || webNotice.kind !== 'error' || !webNotice.place) return;
+            return openWebBoard(webNotice.place);
         }
 
         // The "open" group of the menu follows the source. Browsers without the File System Access API can only

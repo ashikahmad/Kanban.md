@@ -1,4 +1,4 @@
-/* Boards from the web: the read-only bar under the header, and the ask / error card on the start screen. */
+/* Boards from the web: the read-only bar under the header, and the ask / wait / error screen. */
 /* The status bar: a thin footer, the last row of the page's flex column (the board scroller above it ends exactly at it), with the source (and the served board's state) on the left, the last check on the right. */
 .status-bar { flex: none; display: flex; align-items: center; gap: var(--s-3); min-height: 28px; padding: 2px var(--s-4); background: var(--c-column); border-top: 1px solid var(--c-border); font-size: var(--fs-xs); color: var(--c-muted); }
 .status-left { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: 0 var(--s-3); min-width: 0; }
@@ -40,10 +40,21 @@ body.has-status .notification { bottom: calc(var(--s-5) + 28px); }
 /* A read-only board has nothing to add or arrange (the controls are also left out where they are drawn). */
 body.readonly #newTaskBtn, body.readonly #manageColsBtn, body.readonly #housekeepingBar { display: none !important; }
 
-.welcome-card.web-notice { margin: 0 auto var(--s-5); }
-.web-notice p { margin-bottom: var(--s-3); }
-.web-notice .web-notice-url { font-size: var(--fs-sm); word-break: break-all; }
-.web-notice .web-notice-url a { color: var(--c-muted); }
-.web-notice .web-notice-actions { display: flex; justify-content: flex-end; gap: var(--s-2); }
-.web-notice--error { border-color: var(--c-danger); }
-.web-notice--error h3 { color: var(--c-danger); }
+/* An address being opened (?board=) or a source that failed: a screen of its own, one centred card. */
+.welcome.is-web-gate { display: flex; align-items: flex-start; justify-content: center; padding: 12vh var(--s-4) var(--s-6); }
+.web-gate { width: 100%; max-width: 480px; }
+.web-gate-card { display: flex; flex-direction: column; gap: var(--s-4); padding: var(--s-6) var(--s-5) var(--s-5); background: var(--c-card); border: 1px solid var(--c-border); border-radius: var(--r-md); box-shadow: var(--shadow-pop); text-align: left; }
+.web-gate-mark .app-logo { display: block; width: 40px; height: 40px; border-radius: 10px; }
+.web-gate-card--error .web-gate-mark { position: relative; align-self: flex-start; }
+.web-gate-card--error .web-gate-mark::after { content: "!"; position: absolute; right: -6px; bottom: -6px; width: 18px; height: 18px; border-radius: 50%; background: var(--c-danger); color: #fff; border: 2px solid var(--c-card); font-size: 11px; font-weight: 700; line-height: 14px; text-align: center; }
+.welcome .web-gate-title { margin: 0; font-size: var(--fs-xl); font-weight: 600; letter-spacing: -.01em; line-height: 1.3; display: flex; align-items: center; gap: var(--s-3); }
+.web-gate-source { display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-3); background: var(--c-fill); border-radius: var(--r-sm); min-width: 0; }
+.web-gate-host { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); font-weight: 600; color: var(--c-text); }
+.web-gate-host .ic { width: 14px; height: 14px; color: var(--c-muted); }
+.web-gate-url { font-family: var(--mono); font-size: var(--fs-xs); color: var(--c-muted); text-decoration: none; overflow-wrap: anywhere; }
+.web-gate-url:hover { color: var(--c-accent); text-decoration: underline; }
+.welcome .web-gate-text { margin: 0; color: var(--c-muted); font-size: var(--fs-md); line-height: 1.55; }
+.web-gate-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); margin-top: var(--s-1); }
+.web-gate-actions .btn { height: 36px; padding: 0 var(--s-4); }
+.web-gate-actions .web-gate-back { margin-right: auto; padding: 0 var(--s-2); }
+@media (max-width: 480px) { .web-gate-actions { flex-direction: column-reverse; } .web-gate-actions .btn { width: 100%; margin: 0; } }
