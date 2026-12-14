@@ -62,7 +62,8 @@ The same operations are available from the shell as the `kanbanmd` CLI (`npx -y 
 | | |
 |---|---|
 | [Getting started](docs/getting-started.md) | Requirements, install options, where to put files, privacy |
-| [Using the board](docs/using-the-board.md) | Tasks, filters, archive, projects, optional features |
+| [Using the board](docs/using-the-board.md) | Tasks, filters, archive, boards and drafts, optional features |
+| [Install as an app](docs/installed-app.md) | The installable, offline app, with agents, self-hosting |
 | [Working with AI agents](docs/ai-agents.md) | MCP server, CLI, assistant setup, token costs |
 | [File format](docs/file-format.md) | `kanban.md` and `archive.md`, configuration, migration |
 | [Git and teams](docs/git-and-teams.md) | Sharing a board, conflicts, workflows |

@@ -16,6 +16,8 @@ Kanban.md is one HTML file. You open it in a browser, point it at a folder, and 
 
 If the folder is empty, the app creates `kanban.md` and `archive.md` for you (pick a `board/` folder, see below). The board is named by the `# title` at the top of `kanban.md`, and the app remembers the folder for next time.
 
+**Prefer an app?** Open the [hosted app](https://ashikahmad.github.io/Kanban.md/app/) and install it from the address bar: it gets its own window and works offline. See [Install Kanban.md as an app](installed-app.md), which also covers how the app and your AI agents share the board.
+
 **Want to look around first?** Pick a folder from `docs/examples` in this repository, for instance `orbit-product-board`. It holds a small sample board ("Orbit Product Board") with dummy tasks and a few archived ones.
 
 ## Where to put the files
@@ -53,6 +55,8 @@ The tools can leave a few working files in the folder. Add these to `.gitignore`
 ## Where to keep `kanbanmd.html`
 
 **One copy per project.** Put `kanbanmd.html` in the project folder, next to `board/`. Each project is self-contained and you can commit the app with it, but you update each copy by hand.
+
+**The installed app.** Install the hosted app once ([how](installed-app.md)) and open any project folder from it. It updates itself.
 
 **One shared copy.** Keep a single `kanbanmd.html` somewhere like `~/tools/`, bookmark it, and open any project folder from it. The app keeps your boards in the board switcher and under **Open recent**, so switching is one click.
 
