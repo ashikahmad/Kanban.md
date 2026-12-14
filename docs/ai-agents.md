@@ -57,6 +57,8 @@ or in any client's JSON config:
 
 The server finds the board folder from where it is started (clients start it from the project folder); add `--dir /path` to point elsewhere. Add `--read-only` (or set `KANBANMD_READONLY=1`) to expose only the five read tools. That uses fewer tokens and makes writing impossible.
 
+Using the app as an installed PWA? The setup is the same: the app never starts the MCP server, your assistant does, from the configuration `init` writes. See [Using the installed app with AI agents](installed-app.md#using-the-installed-app-with-ai-agents). In Firefox and Safari, edit the board you share with agents through `kanbanmd serve` ([Firefox and Safari](getting-started.md#firefox-and-safari)).
+
 ## The tools
 
 | Tool | What it does |
