@@ -81,7 +81,7 @@ There is no importer. The format is plain Markdown, so a short script (or an AI 
 
 - Nothing is sent over the network. There is no telemetry, no analytics, no account and no CDN: the whole app is in the one HTML file and works offline.
 - The app downloads something only when you open a [board from the web](using-the-board.md#viewing-a-board-from-the-web) with `?board=`, and only from the address you give. For another site it asks first.
-- The page asks for exactly two things: read and write access to the folder you pick, and IndexedDB to remember your recent projects in your browser.
+- The page asks for exactly two things: read and write access to the folder you pick, and IndexedDB to remember your recent projects, and to keep [untitled boards](using-the-board.md#untitled-boards), in your browser.
 - The source is readable in the HTML file, and in `src/`.
 
 ## Firefox and Safari

@@ -122,6 +122,7 @@
             document.querySelector('#pickedEditBtn .mi-label').textContent = t('picked.edit');
             document.getElementById('pickedEditBtn').title = t('picked.editHint');
             applyPickDialogTexts();
+            updateDraftMenu(); // New untitled board, Save as, Discard (03g-drafts.js)
             const back = document.getElementById('serviceBackBtn');
             if (back) {
                 back.style.display = svc && !(source && source.kind === 'service') ? '' : 'none';

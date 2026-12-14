@@ -757,6 +757,56 @@
   });
   window.fetch = realFetch; freshStart();
 
+  // ---- untitled boards (03g-drafts.js) ----
+  const realPicker = window.showDirectoryPicker, realAlert = window.alert, realPrompt = window.prompt;
+  const dropDrafts = async () => { for (const d of await loadDrafts()) await deleteDraft(d.id); };
+
+  await check('an untitled board starts with the default board and autosaves into browser storage', async () => {
+    await dropDrafts();
+    await newUntitledBoard();
+    eq(source.kind, 'draft', 'a draft is open');
+    ok(source.label.startsWith(t('draft.untitled')), 'named Untitled N');
+    tasks.push({ id: 'TASK-001', title: 'In the draft', status: config.columns[0].id, subtasks: [], tags: [] });
+    ok(await autoSave(), 'saved');
+    const kb = await source.read('kanban.md');
+    ok(kb && kb.text.includes('In the draft'), 'the task is in the stored kanban.md');
+    ok(await source.read('archive.md'), 'an archive.md is stored too');
+    eq(await idbGet(LAST_BOARD_KEY), draftKey(source.draftId), 'it reopens next time');
+    ok(shown('saveAsBtn') && shown('discardDraftBtn'), 'Save as and Discard in the menu');
+  });
+
+  await check('Save as refuses a folder with a board, then writes into an empty one and opens it', async () => {
+    const id = source.draftId;
+    const taken = H.makeDir({ 'kanban.md': '# Kanban\n' }).handle;
+    const alerts = []; window.alert = (m) => alerts.push(m);
+    window.showDirectoryPicker = async () => taken;
+    await saveDraftAs();
+    eq(alerts.length, 1, 'refused with a message');
+    eq(source.kind, 'draft', 'still on the draft');
+    const empty = H.makeDir({});
+    window.showDirectoryPicker = async () => empty.handle;
+    await saveDraftAs();
+    eq(source.kind, 'folder', 'the folder is open');
+    ok(empty.handle && (await source.read('kanban.md')).text.includes('In the draft'), 'the board was written to the folder');
+    ok(!(await loadDrafts()).some((d) => d.id === id), 'the draft is gone');
+    eq(await idbGet(draftKey(id)), undefined, 'its files are gone');
+    eq(await idbGet(LAST_BOARD_KEY), 'folder', 'the folder reopens next time');
+  });
+
+  await check('a draft can be renamed and discarded', async () => {
+    await newUntitledBoard();
+    window.prompt = () => 'My plan';
+    await renameCurrentDraft();
+    eq(source.label, 'My plan', 'renamed');
+    ok((await loadDrafts()).find((d) => d.id === source.draftId).named, 'remembered as named');
+    window.confirm = () => true;
+    const id = source.draftId;
+    await discardCurrentDraft();
+    eq(source, null, 'no board open');
+    ok(!(await loadDrafts()).some((d) => d.id === id), 'discarded');
+  });
+  window.showDirectoryPicker = realPicker; window.alert = realAlert; window.prompt = realPrompt;
+
   window.confirm = realConfirm;
   return JSON.stringify({ passed: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok), all: results.map((r) => `${r.ok ? 'ok ' : 'FAIL'} ${r.name}`) }, null, 1);
 })()

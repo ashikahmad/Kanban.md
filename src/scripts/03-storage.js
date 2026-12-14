@@ -34,7 +34,7 @@
 
                 // Ask for custom name for new projects if not provided
                 let finalCustomName = customName;
-                if (isNewProject && !customName) {
+                if (isNewProject && customName === null) { // '' = no custom name, without asking (Save as of an unnamed draft)
                     finalCustomName = prompt(t('prompt.projectName', {name: projectName})) || '';
                 }
 
@@ -44,6 +44,7 @@
                     customName: finalCustomName || (existingIndex >= 0 ? projects[existingIndex].customName : ''),
                     lastAccessed: Date.now()
                 };
+                store.put('folder', LAST_BOARD_KEY); // a folder was opened: it, not a draft, reopens next time
 
                 if (existingIndex >= 0) {
                     // Update existing project (keep custom name if not changing)
@@ -116,29 +117,27 @@
             if (typeof updateOrderingMenu === 'function') updateOrderingMenu();
             if (typeof updateHousekeepingBar === 'function') updateHousekeepingBar();
             const projects = await loadRecentProjects();
+            const drafts = await loadDrafts();
             const selectorBox = document.getElementById('projectDd');
             const renameBtn = document.getElementById('renameProjectBtn');
             const deleteBtn = document.getElementById('deleteProjectBtn');
 
-            if (projects.length > 0) {
+            if (projects.length > 0 || drafts.length > 0) {
                 selectorBox.style.display = 'block';
 
                 // Only mark as selected if kanban is actually loaded
                 const isKanbanLoaded = document.getElementById('kanbanView').style.display !== 'none';
                 const currentProject = (isKanbanLoaded && folderHandle()) ? folderHandle().name : '';
 
-                // Show/hide rename and delete buttons (they act on the open folder)
-                if (isKanbanLoaded && folderHandle()) {
-                    renameBtn.style.display = 'inline-flex';
-                    deleteBtn.style.display = 'inline-flex';
-                } else {
-                    renameBtn.style.display = 'none';
-                    deleteBtn.style.display = 'none';
-                }
+                // Show/hide rename and delete buttons (they act on the open folder; rename also names a draft,
+                // which has its own Discard item instead of Remove from list)
+                const draftId = isKanbanLoaded ? openDraftId() : null;
+                renameBtn.style.display = isKanbanLoaded && (folderHandle() || draftId) ? 'inline-flex' : 'none';
+                deleteBtn.style.display = isKanbanLoaded && folderHandle() ? 'inline-flex' : 'none';
 
                 // Add empty option if no project is loaded (a web board is not one of them)
                 const options = [];
-                if (!currentProject) options.push({ value: '', label: t('projects.select') });
+                if (!currentProject && !draftId) options.push({ value: '', label: t('projects.select') });
                 let selectedValue = '';
                 projects.forEach((p, idx) => {
                     const date = new Date(p.lastAccessed).toLocaleDateString('fr-FR');
@@ -146,6 +145,11 @@
                     const details = p.customName ? ` (📁 ${p.name})` : '';
                     if (isKanbanLoaded && p.name === currentProject) selectedValue = String(idx);
                     options.push({ value: String(idx), label: `${displayName}${details} - ${date}` });
+                });
+                // Untitled boards (03g-drafts.js) come after the folders; their values start with "d:"
+                drafts.forEach((d) => {
+                    if (d.id === draftId) selectedValue = 'd:' + d.id;
+                    options.push({ value: 'd:' + d.id, label: `${d.name} (${t('draft.notSaved')}) - ${new Date(d.lastAccessed).toLocaleDateString('fr-FR')}` });
                 });
                 ddSetOptions('projectSelector', options);
                 ddSetValue('projectSelector', selectedValue, true);
@@ -191,6 +195,7 @@
 
         // Rename current project
         async function renameCurrentProject() {
+            if (openDraftId()) return renameCurrentDraft();
             const folder = folderHandle();
             if (!folder) return;
 
@@ -300,10 +305,11 @@
             // An explicit ?board= wins: "Open from a web address" on a served page reloads it with that address.
             if (param !== null) await openBoardParam(param); // a board from the web (03b-web-board.js)
             else if (window.KANBANMD_SERVICE) await openServiceBoard(window.KANBANMD_SERVICE); // served by kanbanmd serve (03d-service.js)
-            else await tryRestorePreviousDirectory();
+            else if (!(await tryRestoreDraft())) await tryRestorePreviousDirectory(); // the last untitled board (03g-drafts.js), else the last folder
 
             // Add event listener for project selector
             document.getElementById('projectSelector').addEventListener('change', async (e) => {
+                if (e.target.value.startsWith('d:')) { await switchToDraft(e.target.value.slice(2)); return; }
                 const projectIndex = parseInt(e.target.value);
                 if (!isNaN(projectIndex)) {
                     await switchProject(projectIndex);

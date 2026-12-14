@@ -70,6 +70,15 @@
                 if (serviceState === 'ok') seg.append(dot('ok'), el('strong', '', t('status.served')), el('span', 'status-label', source.label));
                 else seg.append(dot(serviceState), el('strong', '', stateText[serviceState]));
                 left.append(seg);
+            } else if (source.kind === 'draft') {
+                // An untitled board: say it is only in this browser, and offer to save it to a folder.
+                const seg = el('span', 'status-seg');
+                seg.title = t('draft.where');
+                seg.append(el('strong', 'status-badge', t('draft.notSaved')), el('span', 'status-label', source.label));
+                const save = el('button', 'btn btn-ghost btn-sm status-chip', t('draft.saveAs'));
+                save.type = 'button';
+                save.addEventListener('click', saveDraftAs);
+                left.append(seg, save);
             } else if (source.writable) {
                 if (source.label) { const seg = el('span', 'status-seg'); seg.append(el('span', 'status-label', source.label)); left.append(seg); }
             } else {
