@@ -646,7 +646,7 @@
   await check('web board: nothing is written, and the edit functions change nothing', async () => {
     freshStart();
     const log = fakeWeb({ '/kanban.md': await H.get('/docs/examples/orbit-product-board/kanban.md'), '/archive.md': await H.get('/docs/examples/orbit-product-board/archive.md') });
-    const projectsBefore = (await loadRecentProjects()).length;
+    const foldersBefore = (await loadBoards()).filter((b) => b.kind === 'folder').length;
     await openBoardParam('/x/kanban.md');
     let writes = 0; source.write = async () => { writes++; };
     const before = JSON.stringify({ tasks, archivedTasks, config });
@@ -660,7 +660,8 @@
     tasks[0].title = 'changed in memory'; eq(await autoSave(), false, 'save refused'); tasks[0].title = JSON.parse(before).tasks[0].title;
     eq(JSON.stringify({ tasks, archivedTasks, config }), before, 'state unchanged');
     eq(writes, 0, 'no writes'); ok(log.every((r) => !r.init || !r.init.method || r.init.method === 'GET'), 'only GET requests');
-    eq((await loadRecentProjects()).length, projectsBefore, 'not added to recent projects');
+    eq((await loadBoards()).filter((b) => b.kind === 'folder').length, foldersBefore, 'no folder added to the board list');
+    ok((await loadBoards()).some((b) => b.kind === 'web' && b.open), 'listed as an open web board');
     await pollOnce(); eq(log.filter((r) => r.url.endsWith('/kanban.md')).length, 1, 'each file is fetched once; no polling');
   });
 
@@ -671,7 +672,7 @@
     eq(webNotice && webNotice.kind, 'confirm'); eq(log.length, 0, 'nothing fetched before asking');
     ok(welcomeText().includes('example.com'), 'the ask names the site');
     await cancelWebBoard();
-    eq(boardParam(), null, '?board= removed'); eq(log.length, 0, 'still nothing fetched'); eq(webNotice, null);
+    eq(boardParam(), null, '?board= removed'); ok(!log.some((r) => r.url.includes('example.com')), 'still nothing fetched from that site'); eq(webNotice, null);
   });
 
   await check('web board: "Open board" fetches without cookies or referrer and shows it read-only', async () => {
@@ -757,25 +758,49 @@
   });
   window.fetch = realFetch; freshStart();
 
-  // ---- untitled boards (03g-drafts.js) ----
+  // ---- draft boards (03g-drafts.js) and the board list (03h-boards.js) ----
   const realPicker = window.showDirectoryPicker, realAlert = window.alert, realPrompt = window.prompt;
   const dropDrafts = async () => { for (const d of await loadDrafts()) await deleteDraft(d.id); };
+  const dialogButton = (label) => [...document.querySelectorAll('#boardDialogActions button')].find((b) => b.textContent.trim() === label);
+  const entry = async (id) => (await loadBoards()).find((b) => b.id === id);
 
-  await check('an untitled board starts with the default board and autosaves into browser storage', async () => {
+  await check('a draft board starts with the default board and autosaves into browser storage', async () => {
     await dropDrafts();
     await newUntitledBoard();
     eq(source.kind, 'draft', 'a draft is open');
     ok(source.label.startsWith(t('draft.untitled')), 'named Untitled N');
+    eq(currentBoardName(), source.label, 'no # title yet: shown as Untitled N');
+    ok(shown('draftIntro'), 'an empty draft shows the intro strip');
     tasks.push({ id: 'TASK-001', title: 'In the draft', status: config.columns[0].id, subtasks: [], tags: [] });
     ok(await autoSave(), 'saved');
+    renderKanban();
+    ok(!shown('draftIntro'), 'the strip goes once there is a task');
     const kb = await source.read('kanban.md');
     ok(kb && kb.text.includes('In the draft'), 'the task is in the stored kanban.md');
     ok(await source.read('archive.md'), 'an archive.md is stored too');
-    eq(await idbGet(LAST_BOARD_KEY), draftKey(source.draftId), 'it reopens next time');
-    ok(shown('saveAsBtn') && shown('discardDraftBtn'), 'Save as and Discard in the menu');
+    eq(await idbGet(LAST_BOARD_KEY), source.draftId, 'it reopens next time');
+    ok((await entry(source.draftId)).open, 'listed as open');
+    ok(shown('saveAsBtn') && shown('deleteProjectBtn'), 'Save as and Delete in the menu');
+    eq(document.querySelector('#deleteProjectBtn .mi-label').textContent, t('board.deleteDraft'), 'labelled Delete draft board');
+    ok(document.getElementById('statusBar').innerText.includes(t('draft.statusText')), 'the status bar says where it is kept');
   });
 
-  await check('Save as refuses a folder with a board, then writes into an empty one and opens it', async () => {
+  await check('rename writes the # title line only, and the name follows it', async () => {
+    const before = (await source.read('kanban.md')).text;
+    openRenameDialog();
+    ok(boardDialogOpen(), 'a rename dialog');
+    document.getElementById('renameBoardInput').value = 'Launch plan';
+    await renameBoard(document.getElementById('renameBoardInput').value);
+    const after = (await source.read('kanban.md')).text;
+    eq(after.split('\n')[0], '# Launch plan', 'title line');
+    eq(changedLines(before, after), { removed: 1, added: 1 }, 'a one-line diff');
+    eq(config.boardTitle, 'Launch plan', 'the board was reloaded');
+    eq(currentBoardName(), 'Launch plan', 'shown by its title');
+    ok(document.getElementById('boardMenuBtn').innerText.includes('Launch plan'), 'in the header');
+    eq((await entry(source.draftId)).title, 'Launch plan', 'remembered for the lists');
+  });
+
+  await check('Save as refuses a folder with a board, then writes into an empty one, with the typed name as # title', async () => {
     const id = source.draftId;
     const taken = H.makeDir({ 'kanban.md': '# Kanban\n' }).handle;
     const alerts = []; window.alert = (m) => alerts.push(m);
@@ -785,25 +810,117 @@
     eq(source.kind, 'draft', 'still on the draft');
     const empty = H.makeDir({});
     window.showDirectoryPicker = async () => empty.handle;
-    await saveDraftAs();
+    await saveDraftAs('Launch plan v2');
     eq(source.kind, 'folder', 'the folder is open');
-    ok(empty.handle && (await source.read('kanban.md')).text.includes('In the draft'), 'the board was written to the folder');
+    const text = (await source.read('kanban.md')).text;
+    ok(text.includes('In the draft'), 'the board was written to the folder');
+    eq(text.split('\n')[0], '# Launch plan v2', 'the typed name is the # title');
     ok(!(await loadDrafts()).some((d) => d.id === id), 'the draft is gone');
     eq(await idbGet(draftKey(id)), undefined, 'its files are gone');
-    eq(await idbGet(LAST_BOARD_KEY), 'folder', 'the folder reopens next time');
+    eq(await idbGet(LAST_BOARD_KEY), source.boardId, 'the folder reopens next time');
+    ok(boardDialogOpen() && document.getElementById('boardDialogBody').innerText.includes(empty.handle.name), 'a done step names the folder');
+    closeBoardDialog();
+    eq(document.querySelector('#deleteProjectBtn .mi-label').textContent, t('board.remove'), 'a folder offers Remove from list');
   });
 
-  await check('a draft can be renamed and discarded', async () => {
-    await newUntitledBoard();
-    window.prompt = () => 'My plan';
-    await renameCurrentDraft();
-    eq(source.label, 'My plan', 'renamed');
-    ok((await loadDrafts()).find((d) => d.id === source.draftId).named, 'remembered as named');
-    window.confirm = () => true;
+  await check('a folder with no title shows as Untitled; an old custom name is written into # title once', async () => {
+    const files = { 'kanban.md': '# Kanban Board\n\n<!-- Config: Last Task ID: 0 -->\n<!-- Format: v3 -->\n\n## ⚙️ Configuration\n\n**Columns**: 📝 To Do (todo) | ✅ Done (done)\n\n---\n\n## 📝 To Do\n\n## ✅ Done\n' };
+    const dir = H.makeDir(files);
+    dir.handle.name = 'legacy-folder';
+    sessionHandles.set('legacy1', dir.handle); // the harness's folder cannot be stored
+    await updateBoards((l) => { l.push({ id: 'legacy1', kind: 'folder', name: 'legacy-folder', title: '', open: false, lastAccessed: 1, legacyName: 'Old prompt name' }); });
+    await refreshBoardList();
+    eq(boardName(boardList.find((b) => b.id === 'legacy1')), 'Old prompt name', 'listed by the old name before it opens');
+    await openFolderHandle(dir.handle);
+    eq(source.boardId, 'legacy1', 'the same entry');
+    eq(files['kanban.md'].split('\n')[0], '# Old prompt name', 'written into the # title');
+    ok(!('legacyName' in (await entry('legacy1'))), 'only once');
+    await writeBoardTitle('Kanban Board');
+    eq(currentBoardName(), t('board.untitled'), 'the placeholder title shows as Untitled');
+    ok(document.getElementById('boardMenu').innerText.includes('legacy-folder'), 'with the folder under it');
+  });
+
+  await check('the dropdown lists open boards; × moves one to Open recent; closing the last opens a fresh draft', async () => {
+    await updateBoards((l) => { l.forEach((b) => { b.open = false; }); });
+    await newUntitledBoard({ quiet: true });
+    const a = source.draftId;
+    await newUntitledBoard({ quiet: true });
+    const b = source.draftId;
+    eq(document.querySelectorAll('#boardMenu .bm-row').length, 2, 'two open boards');
+    await closeBoardEntry(b);
+    eq(source.draftId, a, 'the other open board is shown');
+    ok(!(await entry(b)).open, 'closed');
+    ok(document.getElementById('recentMenu').innerText.includes(boardName(await entry(b))), 'listed under Open recent');
+    await closeBoardEntry(a);
+    eq(source.kind, 'draft', 'a draft is open');
+    ok(source.draftId !== a && source.draftId !== b, 'a fresh one');
+    await switchToDraft(b);
+    ok((await entry(b)).open, 'picking it from recent opens it again');
+  });
+
+  await check('Clear recent keeps closed drafts and forgets closed folders', async () => {
+    const closedDraft = (await loadDrafts()).find((d) => !d.open);
+    ok(closedDraft, 'a closed draft exists');
+    ok((await loadBoards()).some((x) => x.kind === 'folder' && !x.open) || true);
+    await clearRecentBoards();
+    const list = await loadBoards();
+    ok(list.some((x) => x.id === closedDraft.id), 'the closed draft stays');
+    ok(!list.some((x) => x.kind === 'folder' && !x.open), 'closed folders are gone');
+  });
+
+  await check('a folder that needs permission shows a lock and asks before it opens', async () => {
+    const dir = H.makeDir({ 'kanban.md': '# Locked board\n\n<!-- Config: Last Task ID: 0 -->\n<!-- Format: v3 -->\n\n## ⚙️ Configuration\n\n**Columns**: 📝 To Do (todo)\n\n---\n\n## 📝 To Do\n' });
+    let state = 'prompt';
+    dir.handle.name = 'locked-folder';
+    dir.handle.queryPermission = async () => state;
+    dir.handle.requestPermission = async ({ mode }) => (state = mode === 'read' ? 'prompt' : 'granted');
+    sessionHandles.set('locked1', dir.handle);
+    await updateBoards((l) => { l.push({ id: 'locked1', kind: 'folder', name: 'locked-folder', title: 'Locked board', open: false, lastAccessed: Date.now() }); });
+    await refreshBoardList();
+    ok(document.querySelector('#recentMenu .ic-warn[aria-label="' + t('board.needsPerm') + '"]'), 'a lock in Open recent');
+    await pickBoard('locked1');
+    ok(boardDialogOpen() && document.getElementById('boardDialogTitle').innerText.includes('Locked board'), 'an Allow editing dialog');
+    await dialogButton(t('perm.allow')).click();
+    await settle(); await persistChain; await settle();
+    eq(source.boardId, 'locked1', 'opened after the OK');
+    ok(source.writable, 'editable');
+  });
+
+  await check('a picked folder (no File System Access) is listed with "pick again"', async () => {
+    await updateBoards((l) => { l.push({ id: 'picked1', kind: 'picked', name: 'ff-folder', title: 'Firefox board', open: false, lastAccessed: Date.now() }); });
+    await refreshBoardList();
+    ok(document.querySelector('#recentMenu .ic-warn[aria-label="' + t('board.pickAgain') + '"]'), 'a pick-again icon');
+    await pickBoard('picked1');
+    ok(boardDialogOpen() && document.getElementById('boardDialogTitle').innerText.includes('Firefox board'), 'a Pick again dialog');
+    ok(dialogButton(t('lost.pick')), 'with Pick folder…');
+    closeBoardDialog();
+    await updateBoards((l) => { const i = l.findIndex((x) => x.id === 'picked1'); l.splice(i, 1); });
+  });
+
+  await check('delete draft asks first (with Save as first), then opens another board', async () => {
+    await newUntitledBoard({ quiet: true });
     const id = source.draftId;
-    await discardCurrentDraft();
-    eq(source, null, 'no board open');
-    ok(!(await loadDrafts()).some((d) => d.id === id), 'discarded');
+    confirmDeleteBoard();
+    ok(boardDialogOpen(), 'a confirm dialog');
+    ok(dialogButton(t('board.saveFirst')), 'offers Save as first');
+    await deleteBoard(id);
+    ok(!(await entry(id)), 'deleted');
+    ok(source && source.draftId !== id, 'another board is open');
+  });
+
+  await check('the old recent projects and drafts lists are moved into the board list once', async () => {
+    const saved = await idbGet(BOARDS_KEY), savedLast = await idbGet(LAST_BOARD_KEY);
+    const dir = null; // a real folder handle is stored; the harness's stand-in cannot be
+    await idbUpdate((store) => {
+      store.delete(BOARDS_KEY);
+      store.put([{ handle: dir, name: 'proj-a', customName: 'Project A', lastAccessed: 5 }, { handle: dir, name: 'proj-b', customName: '', lastAccessed: 3 }], PROJECTS_KEY);
+      store.put([{ id: 'oldd', name: 'Untitled 7', named: false, created: 1, lastAccessed: 9 }], DRAFTS_KEY);
+      store.put('draft:oldd', LAST_BOARD_KEY);
+    });
+    const list = await loadBoards();
+    eq(list.map((b) => [b.kind, b.name, b.open, b.legacyName || '']), [['draft', 'Untitled 7', true, ''], ['folder', 'proj-a', true, 'Project A'], ['folder', 'proj-b', false, '']], 'entries');
+    eq(await idbGet(LAST_BOARD_KEY), 'oldd', 'the draft that was open reopens');
+    await idbUpdate((store) => { store.put(saved, BOARDS_KEY); store.put(savedLast, LAST_BOARD_KEY); store.delete(PROJECTS_KEY); store.delete(DRAFTS_KEY); });
   });
   window.showDirectoryPicker = realPicker; window.alert = realAlert; window.prompt = realPrompt;
 

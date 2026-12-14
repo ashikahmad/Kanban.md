@@ -14,7 +14,7 @@ Kanban.md is one HTML file. You open it in a browser, point it at a folder, and 
 2. Open it in your browser (double-click).
 3. Pick a folder to keep your tasks in.
 
-If the folder is empty, the app creates `kanban.md` and `archive.md` for you (pick a `board/` folder, see below). You can name the project, and the app remembers it for next time.
+If the folder is empty, the app creates `kanban.md` and `archive.md` for you (pick a `board/` folder, see below). The board is named by the `# title` at the top of `kanban.md`, and the app remembers the folder for next time.
 
 **Want to look around first?** Pick a folder from `docs/examples` in this repository, for instance `orbit-product-board`. It holds a small sample board ("Orbit Product Board") with dummy tasks and a few archived ones.
 
@@ -54,7 +54,7 @@ The tools can leave a few working files in the folder. Add these to `.gitignore`
 
 **One copy per project.** Put `kanbanmd.html` in the project folder, next to `board/`. Each project is self-contained and you can commit the app with it, but you update each copy by hand.
 
-**One shared copy.** Keep a single `kanbanmd.html` somewhere like `~/tools/`, bookmark it, and open any project folder from it. The app remembers your last 10 projects, so switching is one click.
+**One shared copy.** Keep a single `kanbanmd.html` somewhere like `~/tools/`, bookmark it, and open any project folder from it. The app keeps your boards in the board switcher and under **Open recent**, so switching is one click.
 
 A shell alias makes the shared copy quick to open:
 
@@ -81,7 +81,7 @@ There is no importer. The format is plain Markdown, so a short script (or an AI 
 
 - Nothing is sent over the network. There is no telemetry, no analytics, no account and no CDN: the whole app is in the one HTML file and works offline.
 - The app downloads something only when you open a [board from the web](using-the-board.md#viewing-a-board-from-the-web) with `?board=`, and only from the address you give. For another site it asks first.
-- The page asks for exactly two things: read and write access to the folder you pick, and IndexedDB to remember your recent projects, and to keep [untitled boards](using-the-board.md#untitled-boards), in your browser.
+- The page asks for exactly two things: read and write access to the folder you pick, and IndexedDB to remember your boards, and to keep [draft boards](using-the-board.md#draft-boards), in your browser.
 - The source is readable in the HTML file, and in `src/`.
 
 ## Firefox and Safari

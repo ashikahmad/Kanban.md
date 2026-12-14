@@ -1,13 +1,14 @@
         // Toolbar popovers: Filters panel and the "more" menu
         function closeMenus() {
-            ['filterPanel', 'moreMenu', 'themeMenu'].forEach(id => document.getElementById(id).classList.remove('open'));
-            ['filterToggleBtn', 'moreMenuBtn', 'themeMenuBtn'].forEach(id => document.getElementById(id).setAttribute('aria-expanded', 'false'));
+            ['filterPanel', 'moreMenu', 'themeMenu', 'boardMenu', 'recentMenu'].forEach(id => document.getElementById(id).classList.remove('open'));
+            ['filterToggleBtn', 'moreMenuBtn', 'themeMenuBtn', 'boardMenuBtn', 'recentBtn'].forEach(id => document.getElementById(id).setAttribute('aria-expanded', 'false'));
+            document.getElementById('recentBtn').classList.remove('is-on');
             ddCloseAll();
         }
 
         // Opening a filter dropdown closes the header popovers
         document.addEventListener('ddopen', (e) => {
-            if (e.target.closest('.fdrop')) ['moreMenu', 'themeMenu'].forEach(id => document.getElementById(id).classList.remove('open'));
+            if (e.target.closest('.fdrop')) ['moreMenu', 'themeMenu', 'boardMenu'].forEach(id => document.getElementById(id).classList.remove('open'));
         });
 
         function togglePopover(panelId, btnId, event) {
@@ -41,7 +42,8 @@
             if (e.key !== 'Escape') return;
             closeMenus();
             // Esc and a click on the backdrop close the read-only dialogs (not the edit form, so typing is never lost)
-            if (document.getElementById('shareModal').classList.contains('active')) closeShareDialog();
+            if (boardDialogOpen()) closeBoardDialog();
+            else if (document.getElementById('shareModal').classList.contains('active')) closeShareDialog();
             else if (document.getElementById('taskModal').classList.contains('active')) closeModal();
             else if (document.getElementById('columnsModal').classList.contains('active')) closeColumnsModal();
             else if (document.getElementById('serveHelpModal').classList.contains('active')) closeServeHelp();
@@ -50,7 +52,8 @@
             else if (document.getElementById('backlogModal').classList.contains('active')) closeBacklogModal();
         });
         document.addEventListener('mousedown', (e) => {
-            if (e.target.id === 'shareModal') closeShareDialog();
+            if (e.target.id === 'boardDialog') closeBoardDialog();
+            else if (e.target.id === 'shareModal') closeShareDialog();
             else if (e.target.id === 'taskModal') closeModal();
             else if (e.target.id === 'columnsModal') closeColumnsModal();
             else if (e.target.id === 'archiveModal') closeArchiveModal();

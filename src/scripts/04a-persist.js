@@ -93,6 +93,7 @@
             updateOrderingMenu();
             if (document.getElementById('archiveModal').classList.contains('active')) renderArchiveList(document.getElementById('archiveSearch').value);
             if (document.getElementById('backlogModal').classList.contains('active')) renderBacklogList(document.getElementById('backlogSearch').value);
+            syncBoardTitle(); // the name in the header and the board list is the # title (03h-boards.js)
         }
 
         // ---- saving ----

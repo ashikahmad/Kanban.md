@@ -80,6 +80,8 @@
                 } catch (e) { showNotification(t('status.refreshFailed'), 'error'); }
                 return true;
             }
+            await persistChain;
+            src.boardId = await rememberBoard({ kind: 'picked', name: src.label });
             useSource(src);
             await loadKanbanFile();
             showBoardView(false);
