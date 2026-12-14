@@ -68,6 +68,16 @@ Archiving moves a task from `kanban.md` into `archive.md`. It is always a manual
 
 The app remembers your last 10 project folders. Switch between them from the dropdown in the top bar. The last project reopens automatically, and you never need to pick the folder again (the browser may ask you to confirm access). Rename a project from the burger menu → **Rename project**. The bottom of the burger menu links to the Kanban.md website and to its source on GitHub.
 
+## Untitled boards
+
+Start a board before you know where it should live, like an untitled document in an editor: burger menu → **New untitled board**, or the link under **Get Started**.
+
+- **Saved as you go.** An untitled board is saved on every edit, just like a folder board, but in your browser's own storage instead of files. It survives a reload or a closed tab, and the last board you used (untitled or not) reopens on its own. Untitled boards are listed in the project dropdown as *Not saved*.
+- **Save as…** (burger menu, or the button in the status bar) writes the board's files into a folder you pick and opens that folder: from then on it is an ordinary project. The folder must not already hold a `kanban.md`, so no board is ever overwritten. A board you renamed keeps that name in the project list.
+- **Firefox and Safari** cannot write to a folder, so **Save as…** downloads `kanban.md` and `archive.md` instead. Put them in a folder and open it (read-only, or with `kanbanmd serve` to edit). The untitled board stays until you discard it.
+- **Rename** it from the burger menu → **Rename project**; **Discard untitled board** deletes it.
+- **Only in this browser.** Clearing the site's data deletes untitled boards. AI agents, the `kanbanmd` CLI and the MCP server work on files, so they cannot see an untitled board until you save it to a folder.
+
 ## Live editing with other tools
 
 The app picks up changes made outside it (an AI agent, the `kanbanmd` CLI, a text editor, `git pull`) within about two seconds. Your own edits are merged with theirs rather than overwriting them. If you have a task open in the edit form and it changed underneath you, the app asks before replacing it.

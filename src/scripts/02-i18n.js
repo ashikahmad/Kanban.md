@@ -15,6 +15,20 @@
                 'header.folderReadOnly': 'Open folder (read-only)…',
                 'header.backToService': 'Back to served board',
                 'header.openUrl': 'Open from a web address…',
+                'draft.new': "New untitled board",
+                'draft.saveAs': "Save as…",
+                'draft.discard': "Discard untitled board",
+                'draft.untitled': "Untitled",
+                'draft.notSaved': "Not saved",
+                'draft.where': "This board is kept in this browser only. Save it to a folder to keep it as files that agents and git can use.",
+                'draft.created': "Started {name}. It is saved in this browser until you save it to a folder.",
+                'draft.saved': "Saved to the folder {folder}",
+                'draft.downloaded': "Downloaded the board's files. Put them in a folder and open it to keep editing them there. The untitled board stays here until you discard it.",
+                'draft.folderHasBoard': "The folder \"{folder}\" already has a kanban.md. Choose an empty folder, or one without a board, so nothing is overwritten.",
+                'draft.confirmDiscard': "Discard \"{name}\"?\n\nIt is not saved anywhere else, so its tasks will be lost.",
+                'draft.discarded': "Untitled board discarded",
+                'draft.storageError': "The browser's storage is not available, so untitled boards cannot be kept.",
+                'welcome.newBoard': "Or start an untitled board and save it later",
                 'prompt.boardUrl': 'Address of a board (its kanban.md file or folder, or a GitHub link):',
                 'welcome.openUrl': 'Or open a board from a web address',
                 'header.home': 'Kanban.md website',
@@ -321,6 +335,20 @@
                 'header.folderReadOnly': 'Ouvrir un dossier (lecture seule)…',
                 'header.backToService': 'Retour au tableau servi',
                 'header.openUrl': 'Ouvrir depuis une adresse web…',
+                'draft.new': "Nouveau tableau sans titre",
+                'draft.saveAs': "Enregistrer sous…",
+                'draft.discard': "Supprimer le tableau sans titre",
+                'draft.untitled': "Sans titre",
+                'draft.notSaved': "Non enregistré",
+                'draft.where': "Ce tableau est gardé dans ce navigateur seulement. Enregistrez-le dans un dossier pour le garder en fichiers utilisables par les agents et git.",
+                'draft.created': "{name} créé. Il est gardé dans ce navigateur jusqu'à ce que vous l'enregistriez dans un dossier.",
+                'draft.saved': "Enregistré dans le dossier {folder}",
+                'draft.downloaded': "Fichiers du tableau téléchargés. Placez-les dans un dossier et ouvrez-le pour continuer. Le tableau sans titre reste ici jusqu'à ce que vous le supprimiez.",
+                'draft.folderHasBoard': "Le dossier \"{folder}\" contient déjà un kanban.md. Choisissez un dossier vide, ou sans tableau, pour ne rien écraser.",
+                'draft.confirmDiscard': "Supprimer \"{name}\" ?\n\nIl n'est enregistré nulle part ailleurs : ses tâches seront perdues.",
+                'draft.discarded': "Tableau sans titre supprimé",
+                'draft.storageError': "Le stockage du navigateur n'est pas disponible : les tableaux sans titre ne peuvent pas être gardés.",
+                'welcome.newBoard': "Ou commencer un tableau sans titre et l'enregistrer plus tard",
                 'prompt.boardUrl': 'Adresse d\'un tableau (son fichier kanban.md ou son dossier, ou un lien GitHub) :',
                 'welcome.openUrl': 'Ou ouvrir un tableau depuis une adresse web',
                 'header.home': 'Site de Kanban.md',
@@ -627,6 +655,20 @@
                 'header.folderReadOnly': 'Ordner öffnen (schreibgeschützt)…',
                 'header.backToService': 'Zurück zum bereitgestellten Board',
                 'header.openUrl': 'Von einer Webadresse öffnen…',
+                'draft.new': "Neues unbenanntes Board",
+                'draft.saveAs': "Speichern unter…",
+                'draft.discard': "Unbenanntes Board verwerfen",
+                'draft.untitled': "Unbenannt",
+                'draft.notSaved': "Nicht gespeichert",
+                'draft.where': "Dieses Board ist nur in diesem Browser gespeichert. Speichern Sie es in einem Ordner, um es als Dateien für Agenten und git zu behalten.",
+                'draft.created': "{name} angelegt. Es bleibt in diesem Browser, bis Sie es in einem Ordner speichern.",
+                'draft.saved': "Im Ordner {folder} gespeichert",
+                'draft.downloaded': "Die Dateien des Boards wurden heruntergeladen. Legen Sie sie in einen Ordner und öffnen Sie ihn. Das unbenannte Board bleibt hier, bis Sie es verwerfen.",
+                'draft.folderHasBoard': "Der Ordner \"{folder}\" enthält bereits eine kanban.md. Wählen Sie einen leeren Ordner, damit nichts überschrieben wird.",
+                'draft.confirmDiscard': "\"{name}\" verwerfen?\n\nEs ist nirgends sonst gespeichert, seine Aufgaben gehen verloren.",
+                'draft.discarded': "Unbenanntes Board verworfen",
+                'draft.storageError': "Der Browserspeicher ist nicht verfügbar, unbenannte Boards können nicht behalten werden.",
+                'welcome.newBoard': "Oder ein unbenanntes Board beginnen und später speichern",
                 'web.readOnly': 'Schreibgeschützt',
                 'web.confirmTitle': 'Board von einer anderen Seite öffnen?',
                 'web.confirmText': 'Das Board wird von {host} heruntergeladen und schreibgeschützt angezeigt. Es wird nichts gespeichert, und außer der Anfrage nach den Dateien wird nichts an diese Seite gesendet.',
@@ -860,6 +902,20 @@
                 'header.folderReadOnly': '打开文件夹（只读）…',
                 'header.backToService': '返回服务端看板',
                 'header.openUrl': '从网址打开…',
+                'draft.new': "新建未命名看板",
+                'draft.saveAs': "另存为…",
+                'draft.discard': "丢弃未命名看板",
+                'draft.untitled': "未命名",
+                'draft.notSaved': "未保存",
+                'draft.where': "此看板仅保存在此浏览器中. 将其保存到文件夹, 即可作为文件供智能体和 git 使用.",
+                'draft.created': "已创建 {name}. 在保存到文件夹之前, 它保存在此浏览器中.",
+                'draft.saved': "已保存到文件夹 {folder}",
+                'draft.downloaded': "已下载看板文件. 将其放入文件夹并打开即可继续编辑. 未命名看板会保留, 直到您丢弃它.",
+                'draft.folderHasBoard': "文件夹 \"{folder}\" 已包含 kanban.md. 请选择空文件夹, 以免覆盖.",
+                'draft.confirmDiscard': "丢弃 \"{name}\" ?\n\n它没有保存在其他地方, 其中的任务将会丢失.",
+                'draft.discarded': "已丢弃未命名看板",
+                'draft.storageError': "浏览器存储不可用, 无法保留未命名看板.",
+                'welcome.newBoard': "或先新建未命名看板, 稍后再保存",
                 'web.readOnly': '只读',
                 'web.confirmTitle': '打开来自其他网站的看板？',
                 'web.confirmText': '看板将从 {host} 下载并以只读方式显示。不会保存任何内容，除了请求文件之外，也不会向该网站发送任何数据。',
@@ -1252,6 +1308,7 @@
             document.querySelector('#deleteProjectBtn .mi-label').textContent = t('header.deleteProject');
             // the folder and back-to-service menu labels depend on the source: applySourceUi() sets them
             document.querySelector('#openUrlBtn .mi-label').textContent = t('header.openUrl');
+            if (typeof updateDraftMenu === 'function') updateDraftMenu();
             document.querySelector('#homeLink .mi-label').textContent = t('header.home');
             document.querySelector('#sourceLink .mi-label').textContent = t('header.source');
             document.getElementById('newTaskBtn').textContent = t('header.newTask');
@@ -1295,6 +1352,7 @@
             <button onclick="document.getElementById('selectFolderBtn').click()" class="btn btn-primary" style="height: 40px; padding: 0 var(--s-5);">
                 ${t('welcome.start')}
             </button>
+            <p class="welcome-alt"><button type="button" class="btn btn-ghost" onclick="newUntitledBoard()">${t('welcome.newBoard')}</button></p>
             <p class="welcome-alt"><button type="button" class="btn btn-ghost" onclick="openBoardFromUrl()">${t('welcome.openUrl')}</button></p>
             <div class="welcome-card">
                 <h3>${t('welcome.howItWorks')}</h3>
