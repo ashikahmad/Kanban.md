@@ -55,7 +55,7 @@
         // (the start screen is hidden then, and the open board stays as it is).
         function pickError(code) {
             if (source) showNotification(t('web.error.' + code, { status: '' }), 'error');
-            else showWebNotice({ kind: 'error', code, place: null });
+            else showWebNotice({ kind: 'error', code, place: null, folder: true });
         }
 
         async function openPickedFolder(files) {
@@ -71,7 +71,7 @@
                 pickError(e.webCode || 'network');
                 return false;
             }
-            webNotice = null;
+            clearWebNotice();
             if (origin && origin.kind === 'picked' && origin.label === src.label) {
                 // The folder that is open, chosen again: a refresh, not a new board.
                 try {

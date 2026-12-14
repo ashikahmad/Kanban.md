@@ -671,7 +671,10 @@
     await openBoardParam(boardParam());
     eq(webNotice && webNotice.kind, 'confirm'); eq(log.length, 0, 'nothing fetched before asking');
     ok(welcomeText().includes('example.com'), 'the ask names the site');
+    ok(!welcomeText().includes(t('welcome.title')) && !welcomeText().includes(t('welcome.howItWorks')), 'the ask has the screen to itself');
+    eq(document.activeElement && document.activeElement.id, 'webGateOpen', 'Open board has the focus');
     await cancelWebBoard();
+    ok(!document.getElementById('welcomeScreen').classList.contains('is-web-gate'), 'the ask is gone after Don\'t open');
     eq(boardParam(), null, '?board= removed'); ok(!log.some((r) => r.url.includes('example.com')), 'still nothing fetched from that site'); eq(webNotice, null);
   });
 
@@ -702,8 +705,23 @@
       ok(!source && !readOnly(), `${code}: nothing open`);
       ok(welcomeText().includes(t('web.error.' + code, { status: extra || '' })), `${code}: message shown`);
     }
+    freshStart(); let calls = 0;
+    window.fetch = ((inner) => async (url, init) => {
+      if (String(url).endsWith('/y/kanban.md') && ++calls === 1) {
+        ok(welcomeText().includes(t('web.loading')), 'a wait screen while it downloads');
+        throw new TypeError('Failed to fetch');
+      }
+      return inner(String(url).replace('/y/', '/docs/examples/orbit-product-board/'), init);
+    })(realFetch);
+    await openBoardParam('/y/kanban.md');
+    eq(webNotice && webNotice.code, 'network'); ok(!welcomeText().includes(t('welcome.howItWorks')), 'the error has the screen to itself');
+    const retry = [...document.querySelectorAll('#welcomeScreen button')].find((b) => b.textContent.trim() === t('web.retry'));
+    ok(retry, 'a download failure offers Try again');
+    await retryWebBoard(); await settle();
+    ok(readOnly() && webNotice === null && !shown('welcomeScreen'), 'Try again opens the board');
     freshStart(); const log = fakeWeb({});
     await openBoardParam('javascript:alert(1)');
+    ok(![...document.querySelectorAll('#welcomeScreen button')].some((b) => b.textContent.trim() === t('web.retry')), 'no Try again for a bad address');
     eq(webNotice.code, 'invalid'); eq(log.length, 0, 'invalid address: nothing fetched');
   });
 

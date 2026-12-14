@@ -318,7 +318,7 @@
         // A folder from the picker, Save as, or the list. Throws when it cannot be read.
         async function openFolderHandle(handle, { readOnly = false } = {}) {
             await persistChain; // let a save to the previous board finish first
-            webNotice = null;
+            clearWebNotice();
             const src = folderSource(handle, { readOnly });
             src.boardId = await rememberBoard({ kind: 'folder', name: handle.name, handle });
             useSource(src);
@@ -342,7 +342,7 @@
             await updateProjectSelector();
             const ok = await openBoardEntry(last, { restoring: true, onCancel: () => openNextBoard(last.id) });
             if (!ok && last.kind === 'web') { // offline, or the site is gone: say so and go on with the next board
-                webNotice = null;
+                clearWebNotice();
                 showNotification(t('web.errorTitle'), 'error');
                 await openNextBoard(last.id);
             }
@@ -354,7 +354,7 @@
             for (const b of open) {
                 const quiet = b.kind === 'draft' || b.kind === 'web' || (b.kind === 'folder' && await folderPermission(b.handle) === 'granted');
                 if (quiet && await openBoardEntry(b)) return;
-                webNotice = null; // a web board that could not be reached: try the next one
+                clearWebNotice(); // a web board that could not be reached: try the next one
             }
             await newUntitledBoard({ quiet: true });
         }

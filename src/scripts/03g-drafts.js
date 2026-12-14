@@ -76,7 +76,7 @@
         // Open a draft: it becomes the board, and the one that reopens on the next visit.
         async function openDraft(draft) {
             await persistChain; // let a save to the previous board finish first
-            webNotice = null;
+            clearWebNotice();
             useSource(draftSource(draft));
             await markBoardOpen(draft.id);
             await loadKanbanFile(); // an empty draft is given the default board (createDefaultFiles)
