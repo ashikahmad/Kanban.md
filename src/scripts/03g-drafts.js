@@ -247,7 +247,6 @@
             strip.innerHTML = `<svg class="draft-intro-art" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="4" width="28" height="32" rx="4" stroke-dasharray="3 2.5"/><path d="M13 14h14M13 20h14M13 26h8"/></svg>
                 <div class="draft-intro-text"><strong>${escapeHtml(t('draft.introTitle'))}</strong><span>${escapeHtml(t('draft.introText'))}</span></div>
                 <div class="draft-intro-actions">
-                    <button type="button" class="btn btn-primary" onclick="document.getElementById('newTaskBtn').click()">${escapeHtml(t('draft.introAdd'))}</button>
                     <button type="button" class="btn btn-secondary" onclick="openFolderInstead()">${escapeHtml(t('draft.introFolder'))}</button>
                 </div>`;
         }
