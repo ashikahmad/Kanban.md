@@ -4,7 +4,7 @@
 
 ### Added: a drop zone while dragging cards
 
-- While you drag a card, the column it would land in is tinted and a card-sized gap opens at the exact spot. Letting go puts the card in that gap, so what you see is what the file gets. Outside the columns the gap goes back to where the card came from.
+- While you drag a card, the column it would land in is tinted and a card-sized slot (a thin card outline, a shade darker than the column) opens at the exact spot. Letting go puts the card in that gap, so what you see is what the file gets. Outside the columns the gap goes back to where the card came from.
 - The whole column takes a drop, its title row included.
 - On touch (long-press, then drag) the card stays in place, dimmed, and the gap shows where it will go.
 - A card that just moved, by a drop or Shift+arrow, glows briefly where it landed.

@@ -83,9 +83,9 @@
         .kanban-column.drop-target .column-header { background-image: linear-gradient(var(--c-accent-soft), var(--c-accent-soft)); }
         .drop-zone {
             flex: none;
-            border: 2px dashed color-mix(in srgb, var(--c-accent) 60%, transparent);
+            border: 1px solid var(--c-border); /* the card's own outline: a slot the card will fit into */
             border-radius: var(--r-sm);
-            background: var(--c-accent-soft);
+            background: var(--c-slot);
             animation: drop-zone-open 0.12s ease-out;
             pointer-events: none;
         }
