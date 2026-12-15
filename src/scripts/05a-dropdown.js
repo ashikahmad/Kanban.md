@@ -89,6 +89,32 @@
             if (!e.target.closest('.dd')) ddCloseAll();
         }, true);
 
+        // Type to select, as a native <select> does: letters typed within half a second build a prefix, and the first
+        // option whose words start with it gets focus (open menu) or is chosen (closed single-select). Pressing the same
+        // letter again cycles through the options that start with it. Leading emoji and symbols are skipped, so "i"
+        // finds "🚀 In Progress".
+        let ddTypeBuffer = '', ddTypeTimer = null, ddTypeRoot = null;
+        function ddOptionText(el) {
+            const row = el.matches('.dd-opt') ? el : (el.closest('label') || el.parentElement);
+            return (row ? row.textContent : '').trim().replace(/^[^\p{L}\p{N}]+/u, '').toLowerCase();
+        }
+        function ddTypeahead(root, key, opts, current) {
+            clearTimeout(ddTypeTimer);
+            if (root !== ddTypeRoot) { ddTypeRoot = root; ddTypeBuffer = ''; } // each dropdown starts its own search
+            ddTypeTimer = setTimeout(() => { ddTypeBuffer = ''; }, 500);
+            ddTypeBuffer += key.toLowerCase();
+            const texts = opts.map(ddOptionText);
+            const repeat = ddTypeBuffer.length > 1 && [...ddTypeBuffer].every(c => c === ddTypeBuffer[0]);
+            const prefix = repeat ? ddTypeBuffer[0] : ddTypeBuffer;
+            // A new search starts after the current option when cycling one letter, and at it when the prefix grows
+            const from = current < 0 ? 0 : (prefix.length === 1 ? current + 1 : current);
+            for (let k = 0; k < opts.length; k++) {
+                const j = (from + k) % opts.length;
+                if (texts[j].startsWith(prefix)) return opts[j];
+            }
+            return null;
+        }
+
         document.addEventListener('keydown', (e) => {
             const root = e.target.closest('.dd');
             if (!root) return;
@@ -96,6 +122,24 @@
             const trigger = root.querySelector('.dd-trigger');
             const opts = ddOptionEls(root);
             const i = opts.indexOf(document.activeElement);
+            const typing = e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing
+                && (e.key !== ' ' || ddTypeBuffer !== '')
+                && !e.target.matches('textarea, input:not([type="checkbox"])')
+                && (open || root.classList.contains('dd-field'));
+            if (typing) {
+                e.preventDefault();
+                e.stopPropagation(); // a typed letter belongs to the dropdown, never to a board shortcut
+                if (open) {
+                    const hit = ddTypeahead(root, e.key, opts, i);
+                    if (hit) hit.focus();
+                } else { // closed single-select: choose the match in place, as a native <select> does
+                    const input = root.querySelector('input[type="hidden"]');
+                    const cur = opts.findIndex(o => o.dataset.value === input.value);
+                    const hit = ddTypeahead(root, e.key, opts, cur);
+                    if (hit) ddSetValue(input.id, hit.dataset.value);
+                }
+                return;
+            }
             if (e.key === 'Escape' && open) {
                 e.stopPropagation();
                 ddClose(root);

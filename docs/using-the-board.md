@@ -114,7 +114,12 @@ Add `?board=` and the address of a `kanban.md` to the app's address to open that
 
 - **Themes:** layered light and dark themes (the page, columns, cards and menus get lighter the closer they are to you). The theme icon at the right edge offers **Auto** (follows your system), **Light** and **Dark**.
 - **Languages:** English, French, German and Simplified Chinese, from the burger menu. Some of the newest interface text is only translated into English and French so far, and falls back to English in the others. The content of your Markdown files stays in whatever language you wrote it.
-- **Keyboard:** **Esc** closes menus and dialogs.
+- **Keyboard:** the app can be used without the mouse. Press **?** for the list, also in the burger menu → **Keyboard shortcuts**.
+  - **N** opens a new task, with the cursor already in the title. Type, press **Enter**, and the task is made. **Ctrl+Enter** (**⌘+Enter** on a Mac) saves from any field, including the description and notes. **Enter** in the subtask box adds the subtask. **Esc** closes the form. If something changed, it first asks **Discard changes?**: **Enter** (on Cancel) goes back to the form, **Tab** then **Enter**, or **D**, discards, and **Esc** closes the question. The × and Cancel ask the same way.
+  - **/** jumps to search, and **Esc** leaves it.
+  - The **arrow keys** (or **H J K L**) move between cards, **Enter** opens a card, **E** edits it (also from its details), and **Shift** with an arrow moves the card to the next column or one place up or down. When a card is selected, **N** makes the new task in its column.
+  - In a dropdown (a column or priority in the task form, the language, the filters), typing a letter jumps to the option that starts with it, typing quickly narrows by prefix, and the same letter again goes to the next match.
+  - **Esc** closes menus and dialogs.
 
 ## The top bar
 
