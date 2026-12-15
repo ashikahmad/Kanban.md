@@ -1,6 +1,6 @@
 # Kanban.md Project Board
 
-<!-- Config: Last Task ID: 40 -->
+<!-- Config: Last Task ID: 41 -->
 <!-- Format: v3 -->
 <!-- Kanban.md board. Format, rules and tools (app, CLI, MCP): https://github.com/ashikahmad/Kanban.md -->
 
@@ -492,4 +492,13 @@ Result: core/guide.js holds the single contract text (kanbanmd guide, MCP server
 **Tags**: #app  
 
 A shortcut for the board switcher and Open recent, following the keyboard shortcuts of TASK-006.
+
+### TASK-041 | Remove Order keys: the file order is the board order
+**Status**: done  
+**Priority**: Medium  
+**Category**: Format  
+**Created**: 2026-12-15  
+**Tags**: #format #app #cli #mcp  
+
+Order keys are gone, so the file reads in board order in any Markdown editor. Legacy keys are read, and the next write turns them into file order and removes them. See PR #13.
 
