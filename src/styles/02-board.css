@@ -83,7 +83,7 @@
         .kanban-column.drop-target .column-header { background-image: linear-gradient(var(--c-accent-soft), var(--c-accent-soft)); }
         .drop-zone {
             flex: none;
-            border: 1px solid var(--c-border-strong); /* a card's thin outline, a step darker so it reads on the tinted column */
+            border: 1px solid color-mix(in srgb, var(--c-border) 50%, var(--c-border-strong)); /* a card's thin outline, half a step darker so it reads on the tinted column */
             border-radius: var(--r-sm);
             background: var(--c-slot);
             box-shadow: inset 0 1px 4px var(--c-slot-inset); /* pressed in: the opposite of a lifted card */
