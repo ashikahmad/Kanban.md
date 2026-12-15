@@ -211,6 +211,27 @@
     eq(moved, false); eq(proj.log, [], 'nothing written');
   });
 
+  await check('drop zone: the gap shows the spot, and the drop lands exactly there', async () => {
+    const proj = await fresh();
+    const card = (id) => document.querySelector(`.task-card[data-task-id="${id}"]`);
+    const col = (id) => document.querySelector(`.kanban-column[data-column-id="${id}"]`);
+    startDragState(card('TASK-001'), false);
+    const r = card('TASK-007').getBoundingClientRect();
+    showDropZone(col('in-progress'), r.top + 2);
+    ok(col('in-progress').classList.contains('drop-target'), 'target column tinted');
+    eq(document.querySelectorAll('.drop-zone').length, 1, 'one gap');
+    eq(dropZoneTarget(), { status: 'in-progress', beforeId: 'TASK-007' }, 'gap before the card under the pointer');
+    showDropZone(null);
+    eq(dropZoneTarget(), { status: 'backlog', beforeId: 'TASK-002' }, 'outside the columns the gap goes back to where the card was');
+    ok(!document.querySelector('.drop-target'), 'no tint outside');
+    showDropZone(col('in-progress'), r.top + 2);
+    const t = dropZoneTarget(); endDrag();
+    ok(!document.querySelector('.drop-zone, .drop-target, .dragging'), 'cleaned up');
+    ok(await moveTask('TASK-001', t.status, t.beforeId), 'moved');
+    const ids = columnIds('in-progress'); ok(ids.indexOf('TASK-001') === ids.indexOf('TASK-007') - 1, `landed at the gap: ${ids}`);
+    eq(proj.log, ['kanban.md']);
+  });
+
   await check('a board with legacy Order keys shows their order, and the next edit makes it the file order', async () => {
     const proj = await fresh(legacyKeys);
     const shown = orderedTasks(tasks).map((t) => t.id);

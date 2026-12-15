@@ -27,6 +27,8 @@
             --c-hover: rgba(15, 23, 42, 0.05);
             --c-fill: rgba(100, 116, 139, 0.13);   /* chips, tracks: a tint, so it reads on any level */
             --c-border: #E1E5EB;
+            --c-slot: rgba(15, 23, 42, 0.05);      /* a drop slot: a shade darker than whatever column it sits in */
+            --c-slot-inset: rgba(15, 18, 24, 0.04); /* its pressed-in shadow: a card's hover shadow, turned inward */
             --c-border-strong: #CDD3DC;
             /* Text */
             --c-text: #171A1F;
@@ -77,6 +79,8 @@
             --c-hover: rgba(255, 255, 255, 0.05);
             --c-fill: rgba(148, 163, 184, 0.16);
             --c-border: #252A33;
+            --c-slot: rgba(0, 0, 0, 0.22);
+            --c-slot-inset: rgba(0, 0, 0, 0.22);
             --c-border-strong: #343B47;
             --c-text: #E8EAEE;
             --c-muted: #A0A8B5;
