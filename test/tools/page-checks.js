@@ -332,7 +332,7 @@
   // ---- backlog file ----
   const withBacklog = async () => { const proj = await fresh(); proj.log.length = 0; await runBoardOp({ type: 'setBacklogFile', enabled: true, column: 'backlog' }, null); return proj; };
   const colCards = (id) => document.querySelectorAll(`.kanban-column[data-column-id="${id}"] .task-card`).length;
-  const stubCount = () => { const e = document.querySelector('.kanban-column[data-column-id="backlog"] .backlog-stub-count'); return e && e.textContent; };
+  const stubCount = () => { const e = document.querySelector('.kanban-column[data-column-id="backlog"] .rail-stub-count'); return e && e.textContent; };
   const panelRows = () => [...document.querySelectorAll('#backlogList .archive-item')].map((r) => r.dataset.id);
   const clickIn = (id, action, status) => document.querySelector(`#backlogList .archive-item[data-id="${id}"] [data-action="${action}"]${status ? `[data-status="${status}"]` : ''}`).click();
   const settleUi = () => new Promise((r) => setTimeout(r, 120));
@@ -603,6 +603,7 @@
   }
   const welcomeText = () => document.getElementById('welcomeScreen').innerText;
   const shown = (id) => getComputedStyle(document.getElementById(id)).display !== 'none';
+  const statusText = () => document.getElementById('statusBar').innerText; // the footer says where the board comes from (03e-status-bar.js)
 
   await check('web board: a same-origin address opens at once, read-only, with no edit controls', async () => {
     freshStart('?board=/docs/examples/orbit-product-board/kanban.md');
@@ -610,11 +611,14 @@
     ok(readOnly() && source.kind === 'web', 'web source');
     ok(tasks.length > 5 && archivedTasks.length > 0, `board ${tasks.length} and archive ${archivedTasks.length} loaded`);
     ok(document.body.classList.contains('readonly'), 'body.readonly');
-    ok(shown('sourceBar') && document.getElementById('sourceBar').innerText.includes('/docs/examples/orbit-product-board/kanban.md'), 'banner with the address');
+    ok(shown('statusBar') && statusText().includes(t('web.readOnly')), 'status bar says read-only');
+    ok((document.querySelector('#statusBar a.status-label') || {}).href?.endsWith('/docs/examples/orbit-product-board/kanban.md'), 'status bar links the address');
     ok(shown('kanbanView') && !shown('welcomeScreen'), 'board shown');
     eq(document.querySelectorAll('.column-add-btn, .task-edit-btn').length, 0, 'no add or edit buttons');
     ok([...document.querySelectorAll('.task-card')].every((c) => !c.draggable), 'cards cannot be dragged');
-    for (const id of ['newTaskBtn', 'manageColsBtn', 'housekeepingBtn', 'backlogToggleBtn', 'renameProjectBtn', 'deleteProjectBtn', 'housekeepingBar']) ok(!shown(id), `${id} hidden`);
+    for (const id of ['newTaskBtn', 'manageColsBtn', 'housekeepingBtn', 'backlogToggleBtn', 'renameProjectBtn', 'housekeepingBar']) ok(!shown(id), `${id} hidden`);
+    // A web board is in the board list, so the menu offers to take it off the list (that writes nothing to the board)
+    eq(document.querySelector('#deleteProjectBtn .mi-label').textContent, t('board.remove'), 'only Remove from list, never Delete');
     ok(shown('archiveBtn'), 'the archive can still be viewed');
     const withSubtasks = tasks.find((x) => x.subtasks.length);
     showTaskDetail(withSubtasks);
@@ -625,7 +629,7 @@
     showTaskDetail(tasks.find((x) => !x.subtasks.length));
     eq(document.querySelectorAll('#subtasksList').length, 0, 'no subtasks section when there are none');
     closeModal();
-    ok(document.querySelector('#sourceBar .source-badge svg'), 'banner badge has the lock icon');
+    ok(document.querySelector('#statusBar .status-badge svg'), 'status badge has the lock icon');
     await openArchiveModal();
     eq(document.querySelectorAll('#archiveList [data-action]').length, 0, 'archive: no restore or delete');
     closeArchiveModal();
@@ -727,7 +731,7 @@
     setLanguage('fr'); ok(welcomeText().includes(t('web.confirmTitle')) && /tableau/.test(welcomeText()), 'ask in French');
     setLanguage('en');
     freshStart('?board=/docs/examples/orbit-product-board/kanban.md'); await openBoardParam(boardParam());
-    setLanguage('fr'); ok(document.getElementById('sourceBar').innerText.includes('Lecture seule'), 'banner in French');
+    setLanguage('fr'); ok(statusText().includes('Lecture seule'), 'status bar in French');
     eq(document.querySelector('#homeLink .mi-label').textContent, 'Site de Kanban.md', 'menu website link in French');
     eq(document.querySelectorAll('#taskModalActions button').length, 0, 'no edit buttons from the language refresh');
     setLanguage('en');
@@ -739,7 +743,7 @@
     ok(readOnly());
     await fresh();
     ok(!readOnly() && !document.body.classList.contains('readonly'), 'editable');
-    ok(!shown('sourceBar'), 'banner gone'); eq(boardParam(), null, '?board= dropped');
+    ok(!statusText().includes(t('web.readOnly')), 'no longer read-only in the status bar'); eq(boardParam(), null, '?board= dropped');
     ok(document.querySelectorAll('.column-add-btn').length > 0 && [...document.querySelectorAll('.task-card')].every((c) => c.draggable), 'edit controls back');
   });
 
