@@ -84,7 +84,9 @@
                 status = target.id; before = others(target.cards)[ri] || null;
             }
             kbCardId = id;
-            if (await moveTask(id, status, before)) showNotification(t('notif.taskMoved'), 'success');
+            // Never the one-time "remember the order?" question: that belongs to dragging. Without manual order the move
+            // relocates the task's block; with it on, moveTask writes an Order key as usual.
+            if (await moveTask(id, status, before, { askOrder: false })) showNotification(t('notif.taskMoved'), 'success');
             kbFocusCard(kbCardEl(id));
         }
 

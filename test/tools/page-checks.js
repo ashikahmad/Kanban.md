@@ -819,9 +819,11 @@
     press('ArrowDown'); eq(document.activeElement, grid()[0].cards[1], 'down');
     press('ArrowUp'); press('ArrowRight'); eq(document.activeElement, grid()[1].cards[0], 'right');
     const id = document.activeElement.dataset.taskId, from = tasks.find((x) => x.id === id).status;
-    window.confirm = () => false; // the one-time "remember the order?" question
+    let asked = 0; window.confirm = () => { asked++; return false; };
     press('ArrowLeft', { shiftKey: true }); await settle(); await settle();
+    press('ArrowDown', { shiftKey: true }); await settle(); await settle();
     window.confirm = realConfirm;
+    eq(asked, 0, 'keyboard moves never ask about manual order');
     ok(tasks.find((x) => x.id === id).status !== from, 'moved to the column on the left');
     eq(document.activeElement.dataset.taskId, id, 'focus follows the card');
     eq(document.querySelectorAll('#kanbanBoard .task-card[tabindex="0"]').length, 1, 'one card in the tab order');
