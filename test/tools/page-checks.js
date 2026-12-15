@@ -829,6 +829,19 @@
     closeTaskModal();
   });
 
+  await check('dropdowns: typing a letter selects the matching option, as a native select does', async () => {
+    await fresh();
+    openTaskModal();
+    const trigger = document.querySelector('#taskStatus ~ .dd-trigger'); trigger.focus();
+    const status = () => document.getElementById('taskStatus').value;
+    press('i'); eq(status(), 'in-progress', 'i finds In Progress');
+    press('i'); eq(status(), 'review', 'i again cycles to In Review');
+    await new Promise((r) => setTimeout(r, 600));
+    press('d'); press('o'); eq(status(), 'done', 'a typed prefix');
+    ok(formOpen(), 'letters never reach the board shortcuts');
+    closeTaskModal();
+  });
+
   const realPicker = window.showDirectoryPicker, realAlert = window.alert, realPrompt = window.prompt;
   const dropDrafts = async () => { for (const d of await loadDrafts()) await deleteDraft(d.id); };
   const dialogButton = (label) => [...document.querySelectorAll('#boardDialogActions button')].find((b) => b.textContent.trim() === label);

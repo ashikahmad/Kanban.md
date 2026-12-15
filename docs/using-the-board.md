@@ -118,6 +118,7 @@ Add `?board=` and the address of a `kanban.md` to the app's address to open that
   - **N** opens a new task, with the cursor already in the title. Type, press **Enter**, and the task is made. **Ctrl+Enter** (**⌘+Enter** on a Mac) saves from any field, including the description and notes. **Enter** in the subtask box adds the subtask. **Esc** closes the form while nothing in it has changed.
   - **/** jumps to search, and **Esc** leaves it.
   - The **arrow keys** (or **H J K L**) move between cards, **Enter** opens a card, **E** edits it (also from its details), and **Shift** with an arrow moves the card to the next column or one place up or down. When a card is selected, **N** makes the new task in its column.
+  - In a dropdown (a column or priority in the task form, the language, the filters), typing a letter jumps to the option that starts with it, typing quickly narrows by prefix, and the same letter again goes to the next match.
   - **Esc** closes menus and dialogs.
 
 ## The top bar
