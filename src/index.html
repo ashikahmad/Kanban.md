@@ -167,7 +167,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h2>New task</h2>
-                <button class="close-btn" onclick="closeTaskModal()" aria-label="Close">&times;</button>
+                <button class="close-btn" onclick="requestCloseTaskForm()" aria-label="Close">&times;</button>
             </div>
             <form id="newTaskForm" class="form-stack">
                 <input type="hidden" id="taskEditId">
@@ -233,7 +233,7 @@
                     <small>Markdown supported</small>
                 </div>
                 <div class="actions">
-                    <button type="button" class="btn btn-secondary" onclick="closeTaskModal()">Cancel</button>
+                    <button type="button" class="btn btn-secondary" onclick="requestCloseTaskForm()">Cancel</button>
                     <button type="submit" class="btn btn-primary" id="taskFormSubmitBtn">Create</button>
                 </div>
             </form>
@@ -326,6 +326,18 @@
             </div>
             <div class="actions">
                 <button class="btn btn-primary" id="serveHelpClose" onclick="closeServeHelp()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Discard changes? Over the task form when it is closed with unsaved changes (13a-keyboard.js) -->
+    <div id="discardModal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="discardTitle" aria-describedby="discardText">
+        <div class="modal-content narrow">
+            <div class="modal-header"><h2 id="discardTitle">Discard changes?</h2></div>
+            <div class="modal-body"><p id="discardText">Your changes to this task are not saved.</p></div>
+            <div class="actions">
+                <button type="button" class="btn btn-danger" id="discardYes" onclick="discardTaskForm()">Discard</button>
+                <button type="button" class="btn btn-primary" id="discardNo" onclick="closeDiscardDialog()">Cancel</button>
             </div>
         </div>
     </div>

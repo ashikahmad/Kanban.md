@@ -110,9 +110,9 @@
                 } else if (e.key === 'Enter' && target.id === 'formSubtaskInput') {
                     e.preventDefault();
                     addFormSubtask();
-                } else if (e.key === 'Escape' && !taskFormChanged()) {
+                } else if (e.key === 'Escape') {
                     e.preventDefault();
-                    closeTaskModal();
+                    requestCloseTaskForm();
                 }
                 return;
             }
@@ -167,6 +167,42 @@
         }
         function snapshotTaskForm() { taskFormSnapshot = taskFormState(); }
         function taskFormChanged() { return taskFormState() !== taskFormSnapshot; }
+
+        // Closing the form (Esc, the ×, Cancel): at once when nothing changed, else ask "Discard changes?" first.
+        // In that dialog Cancel has focus, so Enter keeps the form; Discard is a Tab away (or D); Esc closes the dialog.
+        let discardReturnFocus = null;
+        function requestCloseTaskForm() {
+            if (!taskFormChanged()) { closeTaskModal(); return; }
+            discardReturnFocus = document.activeElement;
+            document.getElementById('discardTitle').textContent = t('discard.title');
+            document.getElementById('discardText').textContent = t('discard.text');
+            document.getElementById('discardYes').textContent = t('discard.discard');
+            document.getElementById('discardNo').textContent = t('taskForm.cancel');
+            document.getElementById('discardModal').classList.add('active');
+            document.getElementById('discardNo').focus();
+        }
+        function discardDialogOpen() { return document.getElementById('discardModal').classList.contains('active'); }
+        function closeDiscardDialog() {
+            document.getElementById('discardModal').classList.remove('active');
+            const back = discardReturnFocus && discardReturnFocus.isConnected && discardReturnFocus.closest('#newTaskModal') ? discardReturnFocus : document.getElementById('taskTitle');
+            discardReturnFocus = null;
+            back.focus();
+        }
+        function discardTaskForm() {
+            document.getElementById('discardModal').classList.remove('active');
+            discardReturnFocus = null;
+            closeTaskModal();
+        }
+        document.getElementById('discardModal').addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDiscardDialog(); }
+            else if ((e.key === 'd' || e.key === 'D') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); discardTaskForm(); }
+            else if (e.key === 'Tab') { // keep focus inside the two buttons
+                e.preventDefault();
+                const yes = document.getElementById('discardYes'), no = document.getElementById('discardNo');
+                (document.activeElement === yes ? no : yes).focus();
+            }
+        });
+        document.addEventListener('mousedown', (e) => { if (e.target.id === 'discardModal') closeDiscardDialog(); });
 
         // ----- The shortcuts dialog (?) -----
         function kbKeys(...keys) { return keys.map(k => `<kbd>${escapeHtml(k)}</kbd>`).join(' '); }
