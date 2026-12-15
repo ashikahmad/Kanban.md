@@ -1,6 +1,6 @@
 # Kanban.md Project Board
 
-<!-- Config: Last Task ID: 39 -->
+<!-- Config: Last Task ID: 40 -->
 <!-- Format: v3 -->
 <!-- Kanban.md board. Format, rules and tools (app, CLI, MCP): https://github.com/ashikahmad/Kanban.md -->
 
@@ -82,13 +82,14 @@ Not doing it for now. Prefer `kanbanmd serve` as described in TASK-037
 A page on the product site for opening a shared task block, editing it, and exporting it.
 
 ### TASK-006 | Keyboard shortcuts
-**Status**: ideas  
-**Priority**: Low  
+**Status**: done  
+**Priority**: Medium  
 **Category**: App  
 **Created**: 2026-10-22  
+**Finished**: 2026-12-15  
 **Tags**: #app  
 
-New task, search, move a card, switch project.
+Keyboard-first use of the app: N opens a new task with the title focused, / search, ? the shortcut list, arrow keys between cards, Enter opens, E edits, Shift+arrow moves a card, Ctrl/Cmd+Enter saves the form.
 
 ### TASK-007 | Export to PDF/HTML and simple statistics charts
 **Status**: ideas  
@@ -482,4 +483,13 @@ One contract for every agent (kanbanmd guide, also the MCP instructions and the 
 
 **Notes**:
 Result: core/guide.js holds the single contract text (kanbanmd guide, MCP server instructions, skill body; a test keeps the three equal). core/ops.js moveTask sets Started into in-progress and Finished into done, and clears Finished on leaving done (columns matched by role). io/board-dir.js finds board/, then the project folder, then docs/; CLI, mcp and serve use it. init creates board/kanban.md and writes a four-line block. Removed AI_WORKFLOW.md and the seven *.md.exemple files. Audit fixes: server version from package.json, --if-match in --help, get_board_stats description, token numbers. Tested: npm test (344 pass). Not done: the page's own drag and drop does not set Started/Finished yet.
+
+### TASK-040 | Switch boards from the keyboard
+**Status**: ideas  
+**Priority**: Low  
+**Category**: App  
+**Created**: 2026-12-15  
+**Tags**: #app  
+
+A shortcut for the board switcher and Open recent, following the keyboard shortcuts of TASK-006.
 

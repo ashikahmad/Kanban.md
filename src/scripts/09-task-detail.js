@@ -106,6 +106,7 @@
                 document.getElementById('archiveModal').classList.add('active');
                 detailCtx.fromArchivePanel = false;
             }
+            kbRestoreFocus();
         }
 
         function editCurrentTask() {
@@ -239,6 +240,7 @@
                     subtasks: formSubtasks,
                     notes
                 });
+                kbCardId = newTaskId; // the keyboard lands on the new card when the form closes
                 showNotification(t('notif.taskCreated', {id: newTaskId}), 'success');
             }
 

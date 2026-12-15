@@ -105,6 +105,27 @@
                 'menu.themeAuto': 'Auto',
                 'menu.themeLight': 'Light',
                 'menu.themeDark': 'Dark',
+                'kb.menu': 'Keyboard shortcuts',
+                'kb.title': 'Keyboard shortcuts',
+                'kb.board': 'Board',
+                'kb.newTask': 'New task (in the column of the selected card)',
+                'kb.search': 'Search',
+                'kb.help': 'Show these shortcuts',
+                'kb.close': 'Close a menu or dialog',
+                'kb.cards': 'Cards',
+                'kb.or': 'or',
+                'kb.navigate': 'Move between cards',
+                'kb.open': 'Open the card',
+                'kb.edit': 'Edit the card (also in its details)',
+                'kb.moveColumn': 'Move the card to the column on the left or right',
+                'kb.moveRow': 'Move the card up or down',
+                'kb.form': 'Task form',
+                'kb.formSave': 'Save, from a one-line field',
+                'kb.formSaveAny': 'Save, from any field',
+                'kb.formNext': 'Next field',
+                'kb.formClose': 'Close, if nothing was changed',
+                'kb.done': 'Done',
+                'kb.newTaskTip': 'New task (N)',
                 'filters.title': 'Filters',
 
                 // Filters
@@ -494,6 +515,27 @@
                 'menu.themeAuto': 'Auto',
                 'menu.themeLight': 'Clair',
                 'menu.themeDark': 'Sombre',
+                'kb.menu': 'Raccourcis clavier',
+                'kb.title': 'Raccourcis clavier',
+                'kb.board': 'Tableau',
+                'kb.newTask': 'Nouvelle tâche (dans la colonne de la carte sélectionnée)',
+                'kb.search': 'Rechercher',
+                'kb.help': 'Afficher ces raccourcis',
+                'kb.close': 'Fermer un menu ou une fenêtre',
+                'kb.cards': 'Cartes',
+                'kb.or': 'ou',
+                'kb.navigate': 'Passer d’une carte à l’autre',
+                'kb.open': 'Ouvrir la carte',
+                'kb.edit': 'Modifier la carte (aussi depuis ses détails)',
+                'kb.moveColumn': 'Déplacer la carte vers la colonne de gauche ou de droite',
+                'kb.moveRow': 'Monter ou descendre la carte',
+                'kb.form': 'Formulaire de tâche',
+                'kb.formSave': 'Enregistrer, depuis un champ d’une ligne',
+                'kb.formSaveAny': 'Enregistrer, depuis n’importe quel champ',
+                'kb.formNext': 'Champ suivant',
+                'kb.formClose': 'Fermer, si rien n’a changé',
+                'kb.done': 'OK',
+                'kb.newTaskTip': 'Nouvelle tâche (N)',
                 'filters.title': 'Filtres',
 
                 // Filters
@@ -1586,6 +1628,8 @@
             document.querySelector('#homeLink .mi-label').textContent = t('header.home');
             document.querySelector('#sourceLink .mi-label').textContent = t('header.source');
             document.getElementById('newTaskBtn').textContent = t('header.newTask');
+            document.getElementById('newTaskBtn').title = t('kb.newTaskTip');
+            document.querySelector('#shortcutsBtn .mi-label').textContent = t('kb.menu');
             document.querySelector('#archiveBtn .mi-label').textContent = t('header.archives');
             document.querySelector('#manageColsBtn .mi-label').textContent = t('header.columns');
             document.getElementById('languageLabel').textContent = t('menu.language');

@@ -1,5 +1,6 @@
         function renderKanban() {
             const board = document.getElementById('kanbanBoard');
+            const hadCardFocus = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest('#kanbanBoard .task-card'));
             board.innerHTML = '';
             refreshHousekeepingState(); // before the cards are built: stale ones are marked as they are created
 
@@ -82,6 +83,7 @@
                 board.appendChild(columnEl);
             });
             appendArchiveRail(board);
+            kbAfterRender(hadCardFocus); // one card in the tab order, and focus kept on the board (13a-keyboard.js)
             updateHousekeepingBar();
             updateDraftIntro(); // an empty draft explains itself (03g-drafts.js)
         }
@@ -196,6 +198,9 @@
             const editable = !readOnly();
             taskEl.draggable = editable;
             taskEl.dataset.taskId = task.id;
+            taskEl.tabIndex = -1; // reached with the arrow keys (roving tabindex, 13a-keyboard.js)
+            taskEl.setAttribute('role', 'group');
+            taskEl.setAttribute('aria-label', `${task.id} ${task.title}`);
 
             // Deadline accent on the card border (red overdue / orange due-soon).
             const due = dueStatus(task);
