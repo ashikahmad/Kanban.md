@@ -133,7 +133,7 @@
             const col = backlogColumnId();
             const target = config.columns.find((c) => c.id !== col);
             if (!target) return;
-            const moved = await moveTask(id, target.id, null, { askOrder: false });
+            const moved = await moveTask(id, target.id);
             if (moved) {
                 showNotification(t('notif.taskMoved'), 'success');
                 if (currentDetailTask) showTaskDetail(currentDetailTask, detailCtx);

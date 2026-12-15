@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { applyOp } from '../core/ops.js';
 import { migrateBoardText, migrateArchiveText } from '../core/migrate.js';
-import { parseBoard, parseArchive, orderedTasks, hasSourceComment } from '../core/board.js';
+import { parseBoard, parseArchive, orderedTasks, hasSourceComment, generateBoard } from '../core/board.js';
 import { BoardError, diffStats, diffLines, splitLines } from '../core/text.js';
 import { Doc, blocksOf } from '../core/patch.js';
 
@@ -337,11 +337,10 @@ function randomOp(R, ws) {
     if (chance(0.15)) f.completed = chance(0.5) ? '' : date();
     if (chance(0.3)) f.description = chance(0.25) ? '' : text();
     if (chance(0.3)) f.subtasks = Array.from({ length: Math.floor(R() * 4) }, () => ({ text: pick(WORDS), completed: chance(0.4) }));
-    if (chance(0.12)) f.order = chance(0.3) ? '' : Math.floor(R() * 20) * 500;
     if (chance(0.3)) f.notes = chance(0.25) ? '' : text();
     return f;
   };
-  if (chance(0.04)) return { type: 'sortTasks', mode: pick(['blocks', 'ids', 'positions', 'clear']), scope: pick(['board', 'archive', 'both']), order: pick(['asc', 'desc']) };
+  if (chance(0.04)) return { type: 'sortTasks', mode: 'blocks', scope: pick(['board', 'archive', 'both']), order: pick(['asc', 'desc']) };
   const r = R();
   if (r < 0.14) return { type: 'createTask', task: { title: text(1), ...fields() } };
   if (r < 0.38) return { type: 'updateTask', id, set: fields() };
@@ -356,12 +355,8 @@ function randomOp(R, ws) {
   return { type: 'setColumns', columns: [...bp.config.columns, { name: 'Extra ' + Math.floor(R() * 99), id: 'extra' + Math.floor(R() * 99) }].slice(0, bp.config.columns.length + 1) };
 }
 
-const withKeys = (board, archive) => applyOp({ board, archive }, { type: 'sortTasks', mode: 'positions' }).board;
 const PROPERTY_FIXTURES = [
   ['examples-mixed', mixEol(fx('examples-v2.kanban')), fx('examples-v2.archive')],
-  ['demo-ordered', withKeys(fx('demo.kanban'), fx('demo.archive')), fx('demo.archive')],
-  ['crlf-ordered', withKeys(fx('edge-crlf.kanban'), null), null],
-  ['extras-ordered', withKeys(fx('edge-extras.kanban'), fx('edge-v2.archive')), fx('edge-v2.archive')],
   ['demo', fx('demo.kanban'), fx('demo.archive')],
   ['examples-v2', fx('examples-v2.kanban'), fx('examples-v2.archive')],
   ['edge-crlf', fx('edge-crlf.kanban'), null],
@@ -392,10 +387,8 @@ for (const [name, board, archive] of PROPERTY_FIXTURES) {
             assert.equal(noOrder(b.get(id)).trimEnd(), noOrder(text).trimEnd(), `step ${step} ${op.type}: ${id} in ${kind} changed`);
           }
         }
-        // 1b. with manual ordering on, a move never relocates a block
-        if (op.type === 'moveTask' && parseBoard(ws.board).tasks.some((t) => t.order != null)) {
-          assert.deepEqual(parseBoard(out.board).tasks.map((t) => t.id), parseBoard(ws.board).tasks.map((t) => t.id), `step ${step}: block moved under manual ordering`);
-        }
+        // 1b. Order keys are never written
+        assert.ok(!/^\*\*Order\*\*:/m.test(out.board), `step ${step} ${op.type}: an Order key was written`);
         // 2. the file header (config) only changes for config ops and the Last Task ID of a create
         if (op.type !== 'setConfigList' && op.type !== 'setColumns') {
           const norm = (t) => (op.type === 'createTask' ? t.replace(/Last Task ID: \d+/, 'Last Task ID: N') : t);
@@ -571,136 +564,90 @@ test('sortTasks can sort the archive, and both files', () => {
   assert.equal(code(() => apply(ws, { type: 'sortTasks', mode: 'blocks', by: 'title' })), 'invalid_field');
 });
 
-test('sortTasks never guesses: no mode is an error that lists the choices, with or without keys', () => {
-  for (const ws of [demo(), keyed()]) {
-    let err;
-    try { apply(ws, { type: 'sortTasks' }); } catch (e) { err = e; }
-    assert.equal(err.code, 'missing_field');
-    assert.deepEqual(err.valid, ['blocks', 'ids', 'positions', 'clear']);
-    assert.equal(code(() => apply(ws, { type: 'sortTasks', mode: 'sideways' })), 'invalid_field');
-  }
+test('sortTasks never guesses: no mode is an error that lists the choice; the Order-key modes are gone', () => {
+  const ws = demo();
+  let err;
+  try { apply(ws, { type: 'sortTasks' }); } catch (e) { err = e; }
+  assert.equal(err.code, 'missing_field');
+  assert.deepEqual(err.valid, ['blocks']);
+  for (const mode of ['sideways', 'ids', 'positions', 'clear']) assert.equal(code(() => apply(ws, { type: 'sortTasks', mode })), 'invalid_field');
 });
 
-// ---- manual ordering (**Order** keys) ----------------------------------------------------------
+// ---- legacy Order keys (removed in 2.2): read for display, dropped by the next write ------------
 
 const ids = (text) => parseBoard(text).tasks.map((t) => t.id);
+const shown = (text) => orderedTasks(parseBoard(text).tasks).map((t) => t.id);
 const col = (text, status) => orderedTasks(parseBoard(text).tasks).filter((t) => t.status === status).map((t) => t.id);
-const keyed = () => ({ board: apply(demo(), { type: 'sortTasks', mode: 'positions' }).board, archive: fx('demo.archive') });
+// A board as 2.1 could leave it: every task keyed, in reverse file order, so the keys and the file disagree.
+function keyedBoard(board) {
+  const n = parseBoard(board).tasks.length;
+  let i = 0;
+  return board.replace(/^(\*\*Status\*\*: .*\n)/gm, (m) => `${m}**Order**: ${(n - i++) * 1000}  \n`);
+}
+const keyed = () => ({ board: keyedBoard(fx('demo.kanban')), archive: fx('demo.archive') });
 
-test('without keys nothing changes: display order is file order', () => {
+test('without keys the display order is the file order', () => {
   const tasks = parseBoard(fx('demo.kanban')).tasks;
   assert.deepEqual(orderedTasks(tasks).map((t) => t.id), tasks.map((t) => t.id));
   assert.ok(tasks.every((t) => t.order === null));
 });
 
-test('sort positions switches ordering on: one inserted line per task, nothing else, idempotent', () => {
-  const ws = demo();
-  const out = apply(ws, { type: 'sortTasks', mode: 'positions' });
-  const n = parseBoard(ws.board).tasks.length;
-  assert.deepEqual(removedAdded(ws.board, out.board), [0, n]);
-  assert.deepEqual(parseBoard(out.board).tasks.map((t) => t.order), Array.from({ length: n }, (_, i) => (i + 1) * 1000));
-  assert.deepEqual(ids(out.board), ids(ws.board)); // blocks did not move
-  assert.deepEqual(apply({ board: out.board, archive: ws.archive }, { type: 'sortTasks', mode: 'positions' }).files, []);
-});
-
-test('sort ids writes keys that reflect id order, not file order', () => {
-  let ws = demo();
-  ws = { ...ws, board: apply(ws, { type: 'moveTask', id: 'TASK-015', status: 'backlog', before: 'TASK-001' }).board }; // block relocation (no keys yet)
-  const out = apply(ws, { type: 'sortTasks', mode: 'ids' });
-  const shown = orderedTasks(parseBoard(out.board).tasks).map((t) => t.id);
-  assert.deepEqual(shown, [...shown].sort());
-  assert.deepEqual(ids(out.board), ids(ws.board)); // file order untouched
-  const desc = apply({ board: out.board, archive: ws.archive }, { type: 'sortTasks', mode: 'ids', order: 'desc' });
-  assert.deepEqual(orderedTasks(parseBoard(desc.board).tasks).map((t) => t.id), [...shown].reverse());
-});
-
-test('sort clear removes every key and display order falls back to file position', () => {
+test('a legacy Order line is metadata, never description, and still decides the display order', () => {
   const ws = keyed();
-  const moved = apply(ws, { type: 'moveTask', id: 'TASK-015', status: 'backlog', before: 'TASK-001' });
-  const out = apply({ board: moved.board, archive: ws.archive }, { type: 'sortTasks', mode: 'clear' });
-  assert.ok(parseBoard(out.board).tasks.every((t) => t.order === null));
+  const t = parseBoard(ws.board).tasks[0];
+  assert.ok(t.order > 0 && !t.description.includes('Order'));
+  assert.deepEqual(shown(ws.board), [...ids(ws.board)].reverse());
+});
+
+test('the next write turns legacy keys into file order and removes them, then edits stay small', () => {
+  const ws = keyed();
+  const before = shown(ws.board);
+  const out = apply(ws, { type: 'updateTask', id: 'TASK-002', set: { priority: 'Low' } });
   assert.ok(!out.board.includes('**Order**'));
-  assert.deepEqual(orderedTasks(parseBoard(out.board).tasks).map((t) => t.id), ids(out.board));
+  assert.deepEqual(ids(out.board), before, 'the file now holds the order the keys showed');
+  assert.deepEqual(shown(out.board), before, 'and the board looks the same');
+  assert.equal(parseBoard(out.board).tasks.find((t) => t.id === 'TASK-002').priority, 'Low');
+  const next = apply({ board: out.board, archive: out.archive }, { type: 'updateTask', id: 'TASK-003', set: { title: 'Retitled' } });
+  assert.deepEqual(removedAdded(out.board, next.board), [1, 1]);
 });
 
-test('under ordering a move before a task is a status+key edit and never moves a block', () => {
-  const ws = keyed();
+test('archived blocks lose a legacy key too, and a moved block keeps its place', () => {
+  const ws = demo();
+  const archive = ws.archive.replace(/^(\*\*Status\*\*: .*\n)/m, '$1**Order**: 7000  \n');
+  assert.ok(archive.includes('**Order**'));
+  const out = apply({ board: ws.board, archive }, { type: 'updateTask', id: 'TASK-002', set: { priority: 'Low' } });
+  assert.ok(!out.archive.includes('**Order**'));
+});
+
+test('a move with a position relocates the block, so the file order stays the board order', () => {
+  const ws = demo();
   const out = apply(ws, { type: 'moveTask', id: 'TASK-001', status: 'in-progress', before: 'TASK-007' });
-  assert.deepEqual(removedAdded(ws.board, out.board), [2, 3]); // status and key, plus Started
-  assert.deepEqual(ids(out.board), ids(ws.board));
   const c = col(out.board, 'in-progress');
   assert.equal(c[c.indexOf('TASK-001') + 1], 'TASK-007');
-});
-
-test('under ordering a move atEnd lands last in the column; a plain move keeps the key', () => {
-  const ws = keyed();
-  const a = apply(ws, { type: 'moveTask', id: 'TASK-003', status: 'in-progress', atEnd: true });
-  const c = col(a.board, 'in-progress');
-  assert.equal(c[c.length - 1], 'TASK-003');
-  const key = parseBoard(ws.board).tasks.find((t) => t.id === 'TASK-002').order;
-  const b = apply(ws, { type: 'moveTask', id: 'TASK-002', status: 'in-progress' });
-  assert.equal(parseBoard(b.board).tasks.find((t) => t.id === 'TASK-002').order, key);
-  assert.deepEqual(removedAdded(ws.board, b.board), [1, 2]); // status line, plus Started
+  assert.deepEqual(shown(out.board), ids(out.board));
+  assert.ok(!out.board.includes('**Order**'));
+  const end = apply(ws, { type: 'moveTask', id: 'TASK-003', status: 'in-progress', atEnd: true });
+  assert.equal(col(end.board, 'in-progress').at(-1), 'TASK-003');
 });
 
 test('moving to where a task already is changes nothing', () => {
-  const ws = keyed();
+  const ws = demo();
   const c = col(ws.board, 'in-progress');
   assert.deepEqual(apply(ws, { type: 'moveTask', id: c[0], status: 'in-progress', before: c[1] }).files, []);
   assert.deepEqual(apply(ws, { type: 'moveTask', id: c[c.length - 1], status: 'in-progress', atEnd: true }).files, []);
 });
 
-test('when two neighbours leave no room, the keys are renumbered and the order is still right', () => {
-  let ws = keyed();
-  const set = (id, order) => { ws = { ...ws, board: apply(ws, { type: 'updateTask', id, set: { order } }).board }; };
-  const c = col(ws.board, 'in-progress');
-  set(c[0], 5); set(c[1], 6); // adjacent integers: nothing fits between them
-  const mover = col(ws.board, 'backlog')[0];
-  const out = apply(ws, { type: 'moveTask', id: mover, status: 'in-progress', before: c[1] });
-  const after = col(out.board, 'in-progress');
-  assert.equal(after[after.indexOf(mover) + 1], c[1]);
-  assert.equal(after[after.indexOf(mover) - 1], c[0]);
-});
-
-test('createTask under ordering gets the next key and goes last; a hand-added task sorts last until keyed', () => {
-  const ws = keyed();
-  const out = apply(ws, { type: 'createTask', task: { title: 'New', status: 'backlog' } });
-  const max = Math.max(...parseBoard(ws.board).tasks.map((t) => t.order));
-  assert.equal(parseBoard(out.board).tasks.at(-1).order, max + 1000);
-  assert.equal(col(out.board, 'backlog').at(-1), out.result.id);
-  // a task added by hand with no key sorts after the keyed ones, in file order
-  const hand = ws.board + '\n### TASK-100 | By hand\n**Status**: backlog\n';
-  assert.equal(col(hand, 'backlog').at(-1), 'TASK-100');
-  // the first positional op keys it, so it cannot jump ahead
-  const moved = apply({ board: hand, archive: ws.archive }, { type: 'moveTask', id: 'TASK-001', status: 'backlog', atEnd: true });
-  assert.equal(col(moved.board, 'backlog').at(-1), 'TASK-001');
-  assert.ok(parseBoard(moved.board).tasks.every((t) => t.order !== null));
-});
-
-test('order can be set and cleared by hand, and bad values are rejected', () => {
+test('order is no longer a task field', () => {
   const ws = demo();
-  const a = apply(ws, { type: 'updateTask', id: 'TASK-002', set: { order: 4200 } });
-  assert.deepEqual(removedAdded(ws.board, a.board), [0, 1]);
-  assert.match(a.board, /\*\*Status\*\*: backlog {2}\n\*\*Order\*\*: 4200 {2}\n\*\*Priority\*\*: High/); // right after Status
-  const b = apply({ board: a.board, archive: ws.archive }, { type: 'updateTask', id: 'TASK-002', set: { order: '' } });
-  assert.equal(b.board, ws.board);
-  assert.equal(code(() => apply(ws, { type: 'updateTask', id: 'TASK-002', set: { order: -3 } })), 'invalid_field');
-  assert.equal(code(() => apply(ws, { type: 'updateTask', id: 'TASK-002', set: { order: 1.5 } })), 'invalid_field');
+  assert.equal(code(() => apply(ws, { type: 'updateTask', id: 'TASK-002', set: { order: 4200 } })), 'unknown_field');
+  assert.equal(code(() => apply(ws, { type: 'createTask', task: { title: 'x', order: 1 } })), 'unknown_field');
 });
 
-test('archiving keeps the key with the block, and restoring keeps it', () => {
-  const ws = keyed();
-  const key = parseBoard(ws.board).tasks.find((t) => t.id === 'TASK-003').order;
-  const a = apply(ws, { type: 'archiveTask', id: 'TASK-003' });
-  assert.equal(parseArchive(a.archive, parseBoard(a.board).config.columns).tasks.find((t) => t.id === 'TASK-003').order, key);
-  const r = apply({ board: a.board, archive: a.archive }, { type: 'restoreTask', id: 'TASK-003' });
-  assert.equal(parseBoard(r.board).tasks.find((t) => t.id === 'TASK-003').order, key);
-});
-
-test('an Order line is metadata, never part of the description', () => {
-  const t = parseBoard(keyed().board).tasks[0];
-  assert.equal(t.order, 1000);
-  assert.ok(!t.description.includes('Order'));
+test('the whole-file writer puts legacy-keyed tasks in their shown order, without keys', () => {
+  const bp = parseBoard(keyedBoard(fx('demo.kanban')));
+  const text = generateBoard({ config: bp.config, tasks: bp.tasks });
+  assert.ok(!text.includes('**Order**'));
+  assert.deepEqual(ids(text), orderedTasks(bp.tasks).map((t) => t.id));
 });
 
 // ---- hard breaks: field lines end in two spaces so any Markdown viewer shows one field per line ----

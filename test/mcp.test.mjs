@@ -167,9 +167,7 @@ test('sort_tasks needs an explicit mode; update_config edits lists, columns and 
   const c = await connect(dir);
   try {
     assert.equal((await call(c, 'sort_tasks', {})).body.error.code, 'missing_field');
-    assert.equal((await call(c, 'sort_tasks', { mode: 'positions' })).body.ok, true);
-    assert.equal((await call(c, 'get_config', {})).body.manualOrder, true);
-    assert.equal((await call(c, 'sort_tasks', { mode: 'clear' })).body.ok, true);
+    assert.equal((await call(c, 'sort_tasks', { mode: 'blocks' })).body.ok, true);
 
     const cfg = await call(c, 'update_config', { categories: ['A', 'B'], tags: ['x', 'y'], housekeeping: { done: { column: 'done', afterDays: 7 }, max: 50 } });
     assert.equal(cfg.body.ok, true);

@@ -1,0 +1,12 @@
+# Changelog
+
+## Unreleased
+
+### Removed: Order keys (manual card order)
+
+The file order is the board order again, so a board reads the same in any Markdown editor as in the app.
+
+- A card's place in its column is its task's place in `kanban.md`. Dragging a card moves its task block there. The app no longer asks "Remember the order of your cards?", and the **Manual order** and **Reset order by task id** menu items are gone.
+- **Boards that already have `**Order**` lines keep their order.** The app, the CLI and the MCP server still read the keys, and the next save puts the task blocks in the order the keys showed and removes the lines. That save is a one-time larger diff.
+- CLI and MCP: `sort` / `sort_tasks` keep only `--mode blocks` (sort the file by task id). The modes `ids`, `positions` and `clear` are refused with a pointer. `order` is no longer a task field in `update`, `create`, `get_board` rows or the MCP schemas, and `get_config` no longer reports `manualOrder`.
+- The trade-off: moving a task to a specific spot rewrites its block (a larger git diff for a task with long notes) instead of changing one line.

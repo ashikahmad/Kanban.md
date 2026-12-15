@@ -88,6 +88,8 @@ Two rules keep diffs small and predictable:
 
 **5.7 Manual ordering: an optional `**Order**` key.** (Added in Phase 2.)
 
+> **Removed in 2.2.** Order keys broke the promise that the file reads the same in any Markdown editor: with keys, the file order and the board order differ. The file order is the board order again. Every write turns legacy keys into file order first (`dropOrderKeys` in `core/ops.js`), so a board keeps the order its people saw; `sortTasks` keeps only mode `blocks`. The record below is kept for history.
+
 - **The field.** `**Order**: 3000` on a task, right after `**Status**`. It is optional, a non-negative integer, and absent from every board until someone asks for it. Boards without it parse, regenerate and diff exactly as before.
 - **Display order.** Within a column, tasks sort by `Order`; tasks without one come after the keyed ones, in file order. With no keys at all this is simply file order. `orderedTasks()` in `core/board.js` is the one definition, used by the CLI, the MCP tools and (Phase 4) the page.
 - **Opting in.** The first manual drag in the page asks "remember manual order?". Yes runs `sortTasks { mode: 'positions' }`: one inserted line per task, once, keys spaced by 1000 in the current order. No keeps today's behaviour (a drop relocates the block). Ordering is "on" whenever any task has a key; there is no separate flag in the file.

@@ -69,12 +69,12 @@
             const button = e.target.closest('[data-action]');
             const action = button && button.dataset.action;
             if (action === 'promote') {
-                const moved = await moveTask(id, button.dataset.status, null, { askOrder: false });
+                const moved = await moveTask(id, button.dataset.status);
                 if (moved) showNotification(t('notif.taskMoved'), 'success');
             } else if (action === 'archive') {
                 const task = tasks.find((x) => x.id === id);
                 if (!task || !confirm(t('confirm.archiveTask', { title: task.title }))) return;
-                await runOrderOp({ type: 'archiveTask', id }, 'notif.taskArchived');
+                await runBoardOp({ type: 'archiveTask', id }, 'notif.taskArchived');
             } else {
                 const task = tasks.find((x) => x.id === id);
                 if (task) showTaskDetail(task);
@@ -87,7 +87,7 @@
             const current = resolveBacklogFile(config);
             if (current) {
                 if (!confirm(t('backlog.confirmOff', { count: backlogTasksNow().length, file: current.file }))) return;
-                await runOrderOp({ type: 'setBacklogFile', enabled: false }, 'backlog.offDone');
+                await runBoardOp({ type: 'setBacklogFile', enabled: false }, 'backlog.offDone');
                 return;
             }
             let column = (resolveBacklogFile({ columns: config.columns, backlogFile: { file: 'backlog.md' } }) || {}).column;
@@ -97,7 +97,7 @@
             }
             const count = tasks.filter((x) => x.status === column).length;
             if (!confirm(t('backlog.confirmOn', { count, column }))) return;
-            await runOrderOp({ type: 'setBacklogFile', enabled: true, column }, 'backlog.onDone');
+            await runBoardOp({ type: 'setBacklogFile', enabled: true, column }, 'backlog.onDone');
         }
 
         function updateBacklogMenu() {

@@ -17,7 +17,7 @@ import { resolveHousekeeping } from './housekeeping-spec.js';
 
 export { localToday };
 
-export const TASK_VIEW_FIELDS = ['id', 'title', 'status', 'order', 'priority', 'category', 'assignees', 'tags', 'blockedBy', 'openBlockers', 'blocks', 'created', 'started', 'due',
+export const TASK_VIEW_FIELDS = ['id', 'title', 'status', 'priority', 'category', 'assignees', 'tags', 'blockedBy', 'openBlockers', 'blocks', 'created', 'started', 'due',
     'completed', 'description', 'subtasks', 'notes', 'extra', 'progress', 'etag'];
 const SUMMARY_FIELDS = ['id', 'title', 'status', 'priority', 'assignees', 'due', 'tags'];
 const MAX_LIMIT = 500, DEFAULT_LIMIT = 50, STATS_LIST_CAP = 20;
@@ -144,7 +144,7 @@ export function getBoard(ws, q = {}, { today = localToday() } = {}) {
         rev: etagOf(ws.board),
         ...meta,
         columns: bp.config.columns.map((c) => ({ id: c.id, name: c.name, count: counts[c.id] })),
-        tasks: slice.map((t) => view(t, fields, tags.get(t.id), !given && t.order !== null ? { order: t.order } : {})),
+        tasks: slice.map((t) => view(t, fields, tags.get(t.id))),
     };
 }
 
@@ -181,7 +181,6 @@ export function getConfig(ws) {
         priorities: c.priorities.map(clean),
         tags: c.tags,
         housekeeping: resolveHousekeeping(bp.config),
-        manualOrder: bp.tasks.some((t) => t.order !== null),
         tasks: bp.tasks.length,
         ...(bf && { backlogFile: { file: bf.file, column: bf.column, tasks: kp.tasks.length } }),
         archived: ap.tasks.length,

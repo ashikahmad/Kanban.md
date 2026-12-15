@@ -71,7 +71,6 @@ const fieldProps = {
     description: { type: 'string' },
     subtasks: { type: 'array', items: { type: 'object', properties: { text: { type: 'string' }, completed: { type: 'boolean' } }, required: ['text'] } },
     notes: { type: 'string' },
-    order: { type: 'integer' },
 };
 const dryRun = { type: 'boolean', description: 'preview the diff, write nothing' };
 const ifMatch = { type: 'string', description: 'etag from a read; fails if the task changed since' };
@@ -132,8 +131,8 @@ TOOLS.push(
     },
     {
         name: 'sort_tasks',
-        description: 'File-wide reorder, never implicit. mode: ids and positions write Order keys (by id / by current order), clear removes them, blocks reorders the file by id.',
-        inputSchema: { type: 'object', properties: { mode: { type: 'string', enum: ['ids', 'positions', 'clear', 'blocks'] }, order: { type: 'string', enum: ['asc', 'desc'] }, scope: { type: 'string', enum: ['board', 'archive', 'both'] }, dryRun }, required: ['mode'] },
+        description: 'File-wide reorder by task id, never implicit. mode blocks reorders the task blocks in the file; the file order is the board order.',
+        inputSchema: { type: 'object', properties: { mode: { type: 'string', enum: ['blocks'] }, order: { type: 'string', enum: ['asc', 'desc'] }, scope: { type: 'string', enum: ['board', 'archive', 'both'] }, dryRun }, required: ['mode'] },
         write: (a) => [{ type: 'sortTasks', mode: a.mode, order: a.order, scope: a.scope }],
     },
     {
