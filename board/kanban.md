@@ -498,6 +498,7 @@ A shortcut for the board switcher and Open recent, following the keyboard shortc
 **Priority**: Medium  
 **Category**: Format  
 **Created**: 2026-12-15  
+**Finished**: 2026-12-15  
 **Tags**: #format #app #cli #mcp  
 
 Order keys are gone, so the file reads in board order in any Markdown editor. Legacy keys are read, and the next write turns them into file order and removes them. See PR #13.
