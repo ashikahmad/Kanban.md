@@ -80,7 +80,7 @@
         // The backlog has outgrown kanban.md: offer to move it to its own file.
         async function hkSplitBacklog(s) {
             if (!confirm(t('backlog.confirmOn', { count: s.count, column: s.column }))) return;
-            await runOrderOp({ type: 'setBacklogFile', enabled: true, column: s.column }, 'backlog.onDone');
+            await runBoardOp({ type: 'setBacklogFile', enabled: true, column: s.column }, 'backlog.onDone');
         }
 
         function hkSnooze() {

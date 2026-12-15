@@ -282,9 +282,9 @@
 
         // Move a task: set its status and, when a position is given, place it before `beforeTaskId` (or
         // at the end of the column). This is an explicit op applied to the file as it is now (see
-        // 04a-persist.js); with manual ordering on it writes an Order key instead of relocating a block.
+        // 04a-persist.js): a position relocates the task's block, so the file order stays the board order.
         // Resolves true if the files changed.
-        async function moveTask(taskId, newStatus, beforeTaskId = null, { askOrder = true } = {}) {
+        async function moveTask(taskId, newStatus, beforeTaskId = null) {
             if (readOnly()) return false;
             await autoSave(); // flush pending edits first
             const task = tasks.find(t => t.id === taskId);
@@ -293,15 +293,11 @@
             const op = beforeTaskId
                 ? { type: 'moveTask', id: taskId, status, before: beforeTaskId }
                 : { type: 'moveTask', id: taskId, status, atEnd: true };
-            // Would this change anything? (A drop where the card already is must not ask or write.)
+            // Would this change anything? (A drop where the card already is must not write.)
             const disk = await readProjectFiles();
             try { if (!applyOps({ board: disk.board, archive: disk.archive, backlog: disk.backlog }, [op]).files.length) return false; }
             catch (e) { /* the commit below reports it */ }
-            const ops = [op];
-            // First manual drop on a board with no Order keys: ask once whether to remember the order.
-            // (Not for a drop into the backlog column, where positions do not exist, nor when the caller says it is not a reorder.)
-            if (askOrder && status !== backlogColumnId() && !orderingActive() && resolveOrderChoice() === 'on') ops.unshift({ type: 'sortTasks', mode: 'positions' });
-            const result = await commit(ops, { explicit: true });
+            const result = await commit([op], { explicit: true });
             return result.ok && result.changed;
         }
 

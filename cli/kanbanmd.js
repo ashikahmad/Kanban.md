@@ -57,16 +57,15 @@ const HELP = `kanbanmd [--dir DIR] [--dry-run] [--actor NAME] <command>      kan
   update <id> --<field> <value> ... [--if-match ETAG]   fields: ${TASK_FIELDS.join(', ')}; --if-match fails if the task changed since you read it
   move <id> <status> [--before ID | --at-end] [--if-match ETAG]   in place by default; a position relocates the block;
                       into in-progress sets Started, into done sets Finished (leaving done clears it)
-  sort --mode blocks|ids|positions|clear [--order asc|desc] [--scope board|archive|both]   (mode is required)
-       blocks: reorder file blocks by id.  ids / positions: write Order keys from id order / current order.
-       clear: remove all Order keys.
+  sort --mode blocks [--order asc|desc] [--scope board|archive|both]   (mode is required)
+       blocks: reorder the task blocks in the file by id (the file order is the board order).
   toggle <id> <index|text>        subtask <id> <text>        note <id> <text>
   archive <id>   restore <id>   delete <id>
   config <categories|users|priorities|tags> a,b,c
   columns <json>                                   [{"name","id"}], optional "reassign" via apply`;
 
 function summary(t) {
-    return { id: t.id, title: t.title, status: t.status, ...(t.order != null && { order: t.order }), priority: t.priority, assignees: t.assignees, due: t.due, tags: t.tags };
+    return { id: t.id, title: t.title, status: t.status, priority: t.priority, assignees: t.assignees, due: t.due, tags: t.tags };
 }
 
 // --dir may name the board folder itself (board/ or docs/ holding kanban.md); init wants the project around it.

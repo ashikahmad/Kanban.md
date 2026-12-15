@@ -275,7 +275,7 @@ function parseTask(id, title, content, fallbackStatus, honorStatusField = false,
         id,
         title: title.trim(),
         status,
-        order: null, // optional manual sort key (**Order**); null = not set
+        order: null, // a legacy **Order** key (removed in 2.2): still read so a board that has one keeps its order until the next write drops it
         priority: '',
         category: '',
         assignees: [],
@@ -419,7 +419,6 @@ export function generateTaskBlock(task) {
     // hard break) so any Markdown viewer shows one field per line; the parser ignores trailing spaces.
     const field = (label, value) => `**${label}**: ${value}${FIELD_BREAK}\n`;
     md += field('Status', task.status);
-    if (task.order != null) md += field('Order', task.order);
     if (task.priority) md += field('Priority', task.priority);
     if (task.category) md += field('Category', task.category);
     if (task.assignees.length > 0) md += field('Assigned', task.assignees.join(', '));
@@ -489,7 +488,7 @@ export function generateBoard({ config, tasks }, { sourceComment = false } = {})
     md += `---\n\n`;
 
     md += `## Tasks\n\n`;
-    tasks.forEach(task => { md += generateTaskBlock(task); });
+    orderedTasks(tasks).forEach(task => { md += generateTaskBlock(task); }); // a legacy Order key becomes the file order
     return md;
 }
 
@@ -537,9 +536,10 @@ ${strings.section}
 `;
 }
 
-// Display order of a board's tasks. With manual ordering on (some tasks carry an **Order** key),
-// tasks sort by key; tasks without one come after the keyed ones, in file order. Without any key
-// this is simply file order. Per-column order is this list filtered by status.
+// Display order of a board's tasks: the order of the blocks in the file. Order keys were removed in 2.2,
+// so a file in Markdown shows the cards in the same order as the app. A board written before then may still
+// carry legacy **Order** keys: until the next write turns them into file order (dropOrderKeys in ops.js),
+// tasks with a key sort by it and come first, the others follow in file order, as they always showed.
 export function orderedTasks(tasks) {
     return tasks
         .map((task, i) => ({ task, i }))

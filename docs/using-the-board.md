@@ -102,7 +102,7 @@ Add `?board=` and the address of a `kanban.md` to the app's address to open that
 
 ## Optional features
 
-**Manual card order.** By default a card sits wherever its block is in the file. The first time you drag a card to a specific spot, the app asks whether to remember the order. If you say yes, each task gets an `**Order**: 3000` line and every later move changes just two lines. Burger menu → **Manual order** turns it on or off, and **Reset order by task id** restores id order.
+**Card order.** A card's place in its column is its task's place in the file, so the file reads in the same order as the board in any Markdown viewer. Dragging a card to a spot moves its task block there.
 
 **Housekeeping nudges.** A quiet bar under the header suggests keeping the board small: tasks finished 30+ days ago (button: *Archive done*), backlog tasks older than 90 days, a board over 200 tasks, or a backlog over 100 tasks (button: *Move backlog to its own file*). *Snooze 7 days* hides it, *Dismiss* hides it until the numbers change. It never acts on its own. Change the numbers, or turn it off, in the burger menu → **Housekeeping**.
 

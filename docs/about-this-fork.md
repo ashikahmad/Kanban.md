@@ -29,7 +29,7 @@ All of that is still here.
 
 **Live collaboration.** The page saves by applying minimal patches to the files as they are *now* and watches them for outside changes, so human and agent edits merge instead of overwriting each other.
 
-**Board-management features.** Optional manual card order, housekeeping nudges, an optional separate backlog file, and task sharing with a rendered preview.
+**Board-management features.** Card order that is simply the order of the tasks in the file, housekeeping nudges, an optional separate backlog file, and task sharing with a rendered preview.
 
 **Project practice.** Documentation reorganised around what a user wants to do, a test suite (unit, property and end-to-end), and the project's own work tracked on a public Kanban.md board.
 

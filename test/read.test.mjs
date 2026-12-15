@@ -94,13 +94,10 @@ test('errors list the valid choices', () => {
   assert.equal(code(() => q({ dueBefore: 'tomorrow' })), 'invalid_date');
 });
 
-test('manual order: rows come back in key order and show their key', () => {
-  let w = ws;
-  w = { ...w, board: applyOp(w, { type: 'sortTasks', mode: 'positions' }).board };
-  w = { ...w, board: applyOp(w, { type: 'moveTask', id: 'TASK-001', status: 'backlog', atEnd: true }).board };
-  const r = getBoard(w, { status: 'backlog' }, { today: TODAY });
-  assert.equal(r.tasks.at(-1).id, 'TASK-001');
-  assert.ok(r.tasks.every((t) => typeof t.order === 'number'));
+test('rows come back in file order and carry no order field', () => {
+  const r = getBoard(ws, { status: 'backlog' }, { today: TODAY });
+  assert.deepEqual(r.tasks.map((t) => t.id), parseBoard(ws.board).tasks.filter((t) => t.status === 'backlog').map((t) => t.id));
+  assert.ok(r.tasks.every((t) => !('order' in t)));
 });
 
 test('rev changes with any edit; the etag in a row works as ifMatch, and goes stale after an edit', () => {
@@ -138,7 +135,7 @@ test('get_config gives what an agent needs to write valid values', () => {
   assert.deepEqual(c.priorities, ['Critical', 'High', 'Medium', 'Low']);
   assert.equal(c.formatVersion, 3);
   assert.ok(!('migrationNeeded' in c));
-  assert.equal(c.manualOrder, false);
+  assert.ok(!('manualOrder' in c));
   assert.equal(c.tasks, 15);
   assert.equal(c.archived, 4);
 });

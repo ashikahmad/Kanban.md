@@ -13,7 +13,7 @@
   const lines = (s) => s.split('\n');
   const changedLines = (a, b) => { const d = KanbanCore.diffStats(a, b); return { removed: d.removed, added: d.added }; };
   async function fresh(transform = (x) => x) {
-    for (const k of ['orderChoice', 'hk.snooze', 'hk.dismissed']) localStorage.removeItem(`kanbanmd.${k}.fake`); // no remembered answers
+    for (const k of ['hk.snooze', 'hk.dismissed']) localStorage.removeItem(`kanbanmd.${k}.fake`); // no remembered answers
     const files = { 'kanban.md': transform(await H.fixture('demo.kanban')), 'archive.md': await H.fixture('demo.archive') };
     const proj = await H.open(files);          // the page migrates the v2 demo to v3 on load
     proj.log.length = 0;
@@ -188,76 +188,65 @@
     ok(proj.files['kanban.md'].includes('TASK-020 | Edited from the form'), 'edit saved');
   });
 
-  // ---- manual order ----
+  // ---- card order: the file order is the board order (Order keys were removed in 2.2) ----
   const columnIds = (colId) => [...document.querySelectorAll(`.kanban-column[data-column-id="${colId}"] .task-card`)].map((c) => c.dataset.taskId);
   const keyLines = (text) => (text.match(/^\*\*Order\*\*:/gm) || []).length;
-  const resetChoice = () => localStorage.removeItem('kanbanmd.orderChoice.fake');
+  const legacyKeys = (text) => { const n = (text.match(/^\*\*Status\*\*:/gm) || []).length; let i = 0; return text.replace(/^(\*\*Status\*\*: .*\n)/gm, (m) => `${m}**Order**: ${(n - i++) * 1000}  \n`); };
 
-  await check('first drop asks once; "no" relocates the block and is remembered', async () => {
-    const proj = await fresh(); resetChoice();
-    let asked = 0; window.confirm = () => { asked++; return false; };
+  await check('a drop relocates the block, never asks, never writes a key', async () => {
+    const proj = await fresh();
+    let asked = 0; window.confirm = () => { asked++; return true; };
     ok(await moveTask('TASK-001', 'in-progress', 'TASK-007'), 'moved');
-    eq(asked, 1, 'asked once');
+    eq(asked, 0, 'no question');
     eq(keyLines(proj.files['kanban.md']), 0, 'no keys written');
     const ids = tasks.map((t) => t.id); ok(ids.indexOf('TASK-001') === ids.indexOf('TASK-007') - 1, 'block relocated before the anchor');
-    ok(await moveTask('TASK-002', 'in-progress', null), 'second drop moved');
-    eq(asked, 1, 'not asked again');
-    eq(localStorage.getItem('kanbanmd.orderChoice.fake'), 'off');
-    window.confirm = realConfirm;
-  });
-
-  await check('first drop asks once; "yes" turns manual order on, then a drop is a two-line diff', async () => {
-    const proj = await fresh(); resetChoice();
-    let asked = 0; window.confirm = () => { asked++; return true; };
-    const order = tasks.map((t) => t.id);
-    ok(await moveTask('TASK-001', 'in-progress', 'TASK-007'), 'moved');
-    eq(asked, 1);
-    eq(keyLines(proj.files['kanban.md']), tasks.length, 'every task has a key');
-    eq(tasks.map((t) => t.id), order, 'no block moved');
-    ok(orderingActive(), 'active');
     const col = columnIds('in-progress'); ok(col.indexOf('TASK-001') === col.indexOf('TASK-007') - 1, `rendered before the anchor: ${col}`);
-    const before = proj.files['kanban.md'];
-    ok(await moveTask('TASK-002', 'in-progress', 'TASK-001'), 'second drop');
-    eq(asked, 1, 'not asked again');
-    const d = changedLines(before, proj.files['kanban.md']); ok(d.removed <= 2 && d.added <= 2, `two-line diff ${JSON.stringify(d)}`);
-    const col2 = columnIds('in-progress'); ok(col2.indexOf('TASK-002') === col2.indexOf('TASK-001') - 1, 'rendered in key order');
     window.confirm = realConfirm;
   });
 
-  await check('a drop where the card already is neither asks nor writes', async () => {
-    const proj = await fresh(); resetChoice();
-    let asked = 0; window.confirm = () => { asked++; return true; };
+  await check('a drop where the card already is writes nothing', async () => {
+    const proj = await fresh();
     const col = columnIds('in-progress');
     const moved = await moveTask(col[col.length - 1], 'in-progress', null);
-    eq(moved, false); eq(asked, 0); eq(proj.log, [], 'nothing written');
-    window.confirm = realConfirm;
+    eq(moved, false); eq(proj.log, [], 'nothing written');
   });
 
-  await check('menu: switch on, reset by id, switch off', async () => {
-    const proj = await fresh(); resetChoice();
-    window.confirm = () => true;
-    await toggleManualOrder();
-    ok(orderingActive() && keyLines(proj.files['kanban.md']) === tasks.length, 'on');
-    ok(document.getElementById('orderToggleBtn').querySelector('.mi-label').textContent.includes('on'), 'label says on');
-    ok(document.getElementById('orderResetBtn').style.display !== 'none', 'reset item visible');
-    await moveTask('TASK-015', 'backlog', 'TASK-001');
-    await resetOrderById();
-    const shown = orderedTasks(tasks).map((t) => t.id); eq(shown, [...shown].sort(), 'id order');
-    await toggleManualOrder();
-    ok(!orderingActive() && keyLines(proj.files['kanban.md']) === 0, 'off, keys removed');
-    eq(localStorage.getItem('kanbanmd.orderChoice.fake'), 'off');
-    ok(document.getElementById('orderResetBtn').style.display === 'none', 'reset item hidden');
-    window.confirm = realConfirm;
+  await check('a board with legacy Order keys shows their order, and the next edit makes it the file order', async () => {
+    const proj = await fresh(legacyKeys);
+    const shown = orderedTasks(tasks).map((t) => t.id);
+    eq(shown, [...shown].sort().reverse(), 'the keys decide the order (the demo is v2, so the load migration already wrote it as file order)');
+    const before = columnIds('backlog');
+    tasks.find((t) => t.id === 'TASK-002').title = 'Edited';
+    await autoSave(); await settle();
+    eq(keyLines(proj.files['kanban.md']), 0, 'keys gone from the file');
+    eq(tasks.map((t) => t.id), shown, 'the file order is the order the keys showed');
+    eq(columnIds('backlog'), before, 'the board looks the same');
+    ok(!document.getElementById('orderToggleBtn'), 'no manual order menu item');
   });
 
-  await check('an outside change of keys re-renders the new order', async () => {
-    const proj = await fresh(); resetChoice();
-    window.confirm = () => true; await toggleManualOrder(); window.confirm = realConfirm;
-    const col = columnIds('backlog'); const first = col[0], last = col[col.length - 1];
-    let text = proj.files['kanban.md'];
-    // an agent gives the first card of the column the highest key
-    text = text.replace(new RegExp(`(### ${first} \\|[^\\n]*\\n\\*\\*Status\\*\\*: [^\\n]*\\n\\*\\*Order\\*\\*: )\\d+`), '$1999999');
-    H.external(proj, 'kanban.md', text);
+  await check('a v3 board that gains legacy keys from outside: shown in key order, flattened by the next edit', async () => {
+    const proj = await fresh();
+    const fileIds = tasks.map((t) => t.id);
+    H.external(proj, 'kanban.md', legacyKeys(proj.files['kanban.md']));
+    await pollOnce();
+    eq(orderedTasks(tasks).map((t) => t.id), [...fileIds].reverse(), 'key order shown');
+    const before = columnIds('in-progress');
+    tasks.find((t) => t.id === 'TASK-003').title = 'Edited';
+    await autoSave(); await settle();
+    eq(keyLines(proj.files['kanban.md']), 0, 'keys gone');
+    eq(KanbanCore.parseBoard(proj.files['kanban.md']).tasks.map((t) => t.id), [...fileIds].reverse(), 'file order is the shown order');
+    eq(columnIds('in-progress'), before, 'the board looks the same');
+    ok(proj.files['kanban.md'].includes('TASK-003 | Edited'), 'the edit itself landed');
+  });
+
+  await check('an outside reorder of blocks re-renders the new order', async () => {
+    const proj = await fresh();
+    const col = columnIds('backlog'); const first = col[0];
+    // an agent moves the first card of the column to the end of the file
+    const text = proj.files['kanban.md'];
+    const start = text.indexOf(`### ${first} |`), end = text.indexOf('\n### ', start + 1);
+    const block = text.slice(start, end + 1);
+    H.external(proj, 'kanban.md', text.slice(0, start) + text.slice(end + 1) + (text.endsWith('\n') ? '' : '\n') + block);
     await pollOnce();
     const after = columnIds('backlog'); eq(after[after.length - 1], first, 'moved to the end'); ok(after[0] !== first);
   });
@@ -341,7 +330,7 @@
   });
 
   // ---- backlog file ----
-  const withBacklog = async () => { const proj = await fresh(); proj.log.length = 0; await runOrderOp({ type: 'setBacklogFile', enabled: true, column: 'backlog' }, null); return proj; };
+  const withBacklog = async () => { const proj = await fresh(); proj.log.length = 0; await runBoardOp({ type: 'setBacklogFile', enabled: true, column: 'backlog' }, null); return proj; };
   const colCards = (id) => document.querySelectorAll(`.kanban-column[data-column-id="${id}"] .task-card`).length;
   const stubCount = () => { const e = document.querySelector('.kanban-column[data-column-id="backlog"] .backlog-stub-count'); return e && e.textContent; };
   const panelRows = () => [...document.querySelectorAll('#backlogList .archive-item')].map((r) => r.dataset.id);
@@ -350,7 +339,7 @@
 
   await check('backlog: enabling moves its tasks into backlog.md; the column becomes a stub with the real count', async () => {
     const proj = await fresh(); proj.log.length = 0;
-    await runOrderOp({ type: 'setBacklogFile', enabled: true, column: 'backlog' }, null);
+    await runBoardOp({ type: 'setBacklogFile', enabled: true, column: 'backlog' }, null);
     ok(proj.files['backlog.md'] && /### TASK-001/.test(proj.files['backlog.md']), 'file created with the tasks');
     ok(!/### TASK-001/.test(proj.files['kanban.md']) && /Backlog file\*\*: backlog\.md \(backlog\)/.test(proj.files['kanban.md']), 'board file lost them and has the config line');
     eq(proj.log, ['backlog.md', 'kanban.md'], 'the new file is written first');
@@ -482,8 +471,7 @@
   });
 
   await check('share: Markdown is the board format, without the order key', async () => {
-    await fresh();
-    window.confirm = () => true; await toggleManualOrder(); window.confirm = realConfirm; // every task now has an Order line on disk
+    await fresh(legacyKeys); // every task has a legacy Order line on disk
     const task = tasks.find((t) => t.id === 'TASK-002'); showTaskDetail(task); openShareDialog();
     setShareOption('format', 'markdown');
     ok(/^### TASK-002 \| Rate limiting for the public API\n\*\*Status\*\*: backlog  \n\*\*Priority\*\*: High  \n/.test(preview()), preview().slice(0, 120));
@@ -626,7 +614,7 @@
     ok(shown('kanbanView') && !shown('welcomeScreen'), 'board shown');
     eq(document.querySelectorAll('.column-add-btn, .task-edit-btn').length, 0, 'no add or edit buttons');
     ok([...document.querySelectorAll('.task-card')].every((c) => !c.draggable), 'cards cannot be dragged');
-    for (const id of ['newTaskBtn', 'manageColsBtn', 'orderToggleBtn', 'housekeepingBtn', 'backlogToggleBtn', 'renameProjectBtn', 'deleteProjectBtn', 'housekeepingBar']) ok(!shown(id), `${id} hidden`);
+    for (const id of ['newTaskBtn', 'manageColsBtn', 'housekeepingBtn', 'backlogToggleBtn', 'renameProjectBtn', 'deleteProjectBtn', 'housekeepingBar']) ok(!shown(id), `${id} hidden`);
     ok(shown('archiveBtn'), 'the archive can still be viewed');
     const withSubtasks = tasks.find((x) => x.subtasks.length);
     showTaskDetail(withSubtasks);
@@ -656,7 +644,7 @@
     openTaskModal(); ok(!document.getElementById('newTaskModal').classList.contains('active'), 'no edit form');
     openColumnsModal(); ok(!document.getElementById('columnsModal').classList.contains('active'), 'no columns dialog');
     eq(await moveTask(tasks[0].id, config.columns[1].id), false, 'move refused');
-    eq(await runOrderOp({ type: 'sortTasks', mode: 'ids' }), false, 'order op refused');
+    eq(await runBoardOp({ type: 'sortTasks', mode: 'blocks' }), false, 'sort refused');
     tasks[0].title = 'changed in memory'; eq(await autoSave(), false, 'save refused'); tasks[0].title = JSON.parse(before).tasks[0].title;
     eq(JSON.stringify({ tasks, archivedTasks, config }), before, 'state unchanged');
     eq(writes, 0, 'no writes'); ok(log.every((r) => !r.init || !r.init.method || r.init.method === 'GET'), 'only GET requests');

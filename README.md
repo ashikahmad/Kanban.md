@@ -21,7 +21,7 @@ Kanban.md turns two Markdown files, `kanban.md` and `archive.md`, into an intera
 - **Humans and AI at the same time.** A CLI and an MCP server let agents read and change the board safely while you use the browser. Changes show up on both sides within a couple of seconds, and concurrent edits are merged, not overwritten.
 - **Cheap for AI.** An agent reads a few hundred tokens instead of the whole board. A "what is in this column?" question on a 100-task board costs about 1,000 tokens instead of about 20,000.
 - **Private by construction.** Nothing leaves your machine. No telemetry, no CDN, works offline.
-- **Scales up gently.** Housekeeping nudges, an optional separate backlog file, and optional manual card order keep big boards fast.
+- **Scales up gently.** Housekeeping nudges and an optional separate backlog file keep big boards fast.
 - **Shareable.** Copy a task as plain text or as a Markdown block another board can import.
 
 ## Where it shines

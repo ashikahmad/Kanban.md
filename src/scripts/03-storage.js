@@ -29,7 +29,7 @@
         // The board list and the menus follow the open board (03h-boards.js). Kept under its old name: the
         // sources call it after they open.
         async function updateProjectSelector() {
-            if (typeof updateOrderingMenu === 'function') updateOrderingMenu();
+            if (typeof updateBacklogMenu === 'function') updateBacklogMenu();
             if (typeof updateHousekeepingBar === 'function') updateHousekeepingBar();
             await refreshBoardList();
         }

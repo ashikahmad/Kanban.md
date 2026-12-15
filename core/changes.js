@@ -11,7 +11,7 @@
 import { applyOp, orderKinds } from './ops.js';
 import { deepEqual } from './text.js';
 
-const TASK_KEYS = ['title', 'status', 'order', 'priority', 'category', 'assignees', 'tags', 'blockedBy', 'created', 'started', 'due', 'completed', 'description', 'subtasks', 'notes'];
+const TASK_KEYS = ['title', 'status', 'priority', 'category', 'assignees', 'tags', 'blockedBy', 'created', 'started', 'due', 'completed', 'description', 'subtasks', 'notes'];
 const LISTS = ['categories', 'users', 'priorities', 'tags'];
 const byId = (tasks) => new Map(tasks.map((t) => [t.id, t]));
 
@@ -69,7 +69,7 @@ export function diffToOps(base, next) {
         const set = {};
         for (const k of TASK_KEYS) {
             if (k === 'status' && rehomed.has(nt.id)) continue;
-            if (!deepEqual(bt[k], nt[k])) set[k] = k === 'order' && nt[k] === null ? '' : nt[k];
+            if (!deepEqual(bt[k], nt[k])) set[k] = nt[k];
         }
         if (!deepEqual(bt.extra, nt.extra)) unsupported.push(`${nt.id}: preserved sections (Links/Review/Dependencies) cannot be edited`);
         return set;
@@ -92,7 +92,7 @@ export function diffToOps(base, next) {
         const task = {};
         for (const k of TASK_KEYS) {
             const v = nt[k];
-            if (k === 'order' ? v !== null : !(v === '' || (Array.isArray(v) && !v.length))) task[k] = v;
+            if (!(v === '' || (Array.isArray(v) && !v.length))) task[k] = v;
         }
         ops.push({ type: 'createTask', task, clientId: id });
     }

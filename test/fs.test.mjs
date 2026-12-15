@@ -178,19 +178,17 @@ test('cli: sort reorders by id on request', () => {
   assert.deepEqual(after, [...after].sort());
 });
 
-test('cli: manual ordering — positions turns it on, moves write keys, clear turns it off', () => {
+test('cli: a board with legacy Order keys keeps its order and loses the keys on the next write', () => {
   const dir = project();
-  assert.equal(cli(dir, ['sort', '--mode', 'positions']).json.ok, true);
-  const first = cli(dir, ['list', '--status', 'backlog']).json.tasks;
-  assert.ok(first.every((t) => typeof t.order === 'number'));
-  const [a, b] = [first[0].id, first[1].id];
-  const fileOrder = parseBoard(read(dir)).tasks.map((t) => t.id);
-  assert.equal(cli(dir, ['move', b, 'backlog', '--before', a]).json.ok, true);
-  const shown = cli(dir, ['list', '--status', 'backlog']).json.tasks.map((t) => t.id);
-  assert.deepEqual(shown.slice(0, 2), [b, a]);
-  assert.deepEqual(parseBoard(read(dir)).tasks.map((t) => t.id), fileOrder, 'no block moved');
-  assert.equal(cli(dir, ['sort', '--mode', 'clear']).json.ok, true);
+  const path = join(dir, 'kanban.md');
+  const n = parseBoard(read(dir)).tasks.length;
+  let i = 0;
+  writeFileSync(path, read(dir).replace(/^(\*\*Status\*\*: .*\n)/gm, (m) => `${m}**Order**: ${(n - i++) * 1000}  \n`));
+  const shown = cli(dir, ['list']).json.tasks.map((t) => t.id);
+  assert.equal(cli(dir, ['sort', '--mode', 'positions']).json.ok, false, 'the Order-key modes are gone');
+  assert.equal(cli(dir, ['move', shown[1], parseBoard(read(dir)).tasks.find((t) => t.id === shown[1]).status]).json.ok, true);
   assert.ok(!read(dir).includes('**Order**'));
+  assert.deepEqual(parseBoard(read(dir)).tasks.map((t) => t.id), shown);
 });
 
 test('cli: create, move, update, note, archive', () => {
