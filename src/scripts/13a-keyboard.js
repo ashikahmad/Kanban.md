@@ -85,8 +85,9 @@
             }
             kbCardId = id;
             // Relocates the task's block: the file order is the board order.
-            if (await moveTask(id, status, before)) showNotification(t('notif.taskMoved'), 'success');
+            const moved = await moveTask(id, status, before);
             kbFocusCard(kbCardEl(id));
+            if (moved) { showNotification(t('notif.taskMoved'), 'success'); flashMovedCard(id); } // the same glow as a drop (08-board.js)
         }
 
         const KB_DIRS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', k: 'up', j: 'down', h: 'left', l: 'right' };

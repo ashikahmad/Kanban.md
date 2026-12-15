@@ -44,12 +44,14 @@
                             ${editable ? `<button class="column-add-btn" aria-label="${escapeHtml(t('taskForm.newTask'))}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>` : ''}
                         </div>
                     </div>
-                    <div class="task-list" ondrop="drop(event)" ondragover="allowDrop(event)">
+                    <div class="task-list">
                         ${!isBacklogStub && columnTasks.length === 0 ? `<div class="empty-state">${t('empty.noTasks')}</div>` : ''}
                     </div>
                 `;
 
                 const taskList = columnEl.querySelector('.task-list');
+                // The whole column takes a drop (its title row too), at the spot its drop zone shows.
+                if (editable) { columnEl.addEventListener('dragover', columnDragOver); columnEl.addEventListener('drop', drop); }
 
                 // Bind the per-column "+" handler in JS (no inline onclick) so the
                 // column id is passed as a value, never concatenated into HTML.
@@ -251,22 +253,145 @@
                 el.addEventListener('click', (e) => { e.stopPropagation(); clickToFilter(el.dataset.filter, el.dataset.filterValue); });
             });
 
-            if (editable) taskEl.addEventListener('dragstart', drag);
+            if (editable) {
+                taskEl.addEventListener('dragstart', drag);
+                taskEl.addEventListener('dragend', () => { if (dragState && dragState.taskId === task.id) endDrag(); });
+            }
+            // A render while this card is being dragged (an outside edit came in) keeps it lifted.
+            if (dragState && dragState.taskId === task.id) {
+                dragState.el = taskEl;
+                taskEl.classList.add('dragging');
+                if (!dragState.inPlace) taskEl.classList.add('drag-source');
+            }
             taskEl.addEventListener('click', () => showTaskDetail(task));
             if (editable) attachTouchDrag(taskEl);
 
             return taskEl;
         }
 
-        // Drag & Drop
-        function allowDrop(event) {
-            event.preventDefault();
+        // ===== Drag & drop =====
+        // While a card is dragged, the column it would land in is tinted and a card-sized gap (the drop zone) opens at the
+        // exact spot, so what you see before letting go is what the drop writes: the drop reads its position from the gap.
+        // With a mouse the card itself is lifted out (its gap starts where it was); on touch there is no drag image, so
+        // the card stays in place, dimmed, and no gap opens where it already is.
+        let dragState = null; // { taskId, el, height, inPlace }
+        let dropZoneEl = null;
+
+        function startDragState(taskEl, inPlace) {
+            dragState = { taskId: taskEl.dataset.taskId, el: taskEl, height: taskEl.getBoundingClientRect().height, inPlace };
+        }
+
+        function dropZone() {
+            if (!dropZoneEl) {
+                dropZoneEl = document.createElement('div');
+                dropZoneEl.className = 'drop-zone';
+                dropZoneEl.setAttribute('aria-hidden', 'true');
+            }
+            dropZoneEl.style.height = `${dragState.height}px`;
+            return dropZoneEl;
+        }
+
+        function placeDropZone(listEl, beforeEl) {
+            const zone = dropZone();
+            if (zone.parentElement === listEl && zone.nextElementSibling === beforeEl) return; // already there: no restart of its opening
+            listEl.insertBefore(zone, beforeEl);
+        }
+
+        function removeDropZone() { if (dropZoneEl) dropZoneEl.remove(); }
+
+        function tintColumn(columnEl) {
+            document.querySelectorAll('#kanbanBoard .kanban-column.drop-target').forEach(c => { if (c !== columnEl) c.classList.remove('drop-target'); });
+            if (columnEl) columnEl.classList.add('drop-target');
+        }
+
+        // The column under the pointer that takes drops (the archive rail does not).
+        function dropColumnAt(el) {
+            return el && el.closest ? el.closest('#kanbanBoard .kanban-column:not(.is-archive)') : null;
+        }
+
+        // Show where the dragged card would land in `columnEl` for a pointer at height `y`; no column → where it came from.
+        function showDropZone(columnEl, y) {
+            if (!dragState) return;
+            tintColumn(columnEl);
+            if (!columnEl) {
+                // Outside the board's columns: a lifted card keeps its own gap (letting go puts it back), a touch card needs none.
+                if (dragState.inPlace || !dragState.el.isConnected) removeDropZone();
+                else placeDropZone(dragState.el.parentElement, dragState.el);
+                return;
+            }
+            if (columnEl.classList.contains('is-rail')) { removeDropZone(); return; } // the backlog rail shows no cards to land between
+            const listEl = columnEl.querySelector('.task-list');
+            const beforeId = getDropBeforeId(listEl, y, dragState.taskId);
+            const beforeEl = beforeId ? listEl.querySelector(`.task-card[data-task-id="${CSS.escape(beforeId)}"]`) : null;
+            if (dragState.inPlace && dragState.el.parentElement === listEl && nextCard(dragState.el) === beforeEl) { removeDropZone(); return; }
+            placeDropZone(listEl, beforeEl);
+        }
+
+        function nextCard(el) {
+            let n = el.nextElementSibling;
+            while (n && !n.classList.contains('task-card')) n = n.nextElementSibling;
+            return n;
+        }
+
+        // Where the gap is: the column it is in and the card after it (null = the end of the column).
+        function dropZoneTarget() {
+            if (!dropZoneEl || !dropZoneEl.isConnected) return null;
+            const col = dropZoneEl.closest('.kanban-column');
+            let n = nextCard(dropZoneEl);
+            if (n && dragState && n.dataset.taskId === dragState.taskId) n = nextCard(n); // a touch card right after its gap
+            return col ? { status: col.dataset.columnId, beforeId: n ? n.dataset.taskId : null } : null;
+        }
+
+        function endDrag() {
+            removeDropZone();
+            tintColumn(null);
+            if (dragState && dragState.el) dragState.el.classList.remove('dragging', 'drag-source');
+            dragState = null;
+        }
+
+        // A card that just moved (by drag or Shift+arrow) glows briefly where it landed.
+        function flashMovedCard(taskId) {
+            const el = document.querySelector(`#kanbanBoard .task-card[data-task-id="${CSS.escape(taskId)}"]`);
+            if (!el) return;
+            el.classList.remove('just-moved');
+            void el.offsetWidth; // restart the glow if it is still running
+            el.classList.add('just-moved');
+            el.addEventListener('animationend', () => el.classList.remove('just-moved'), { once: true });
+        }
+
+        function moveAndFlash(taskId, status, beforeId) {
+            return moveTask(taskId, status, beforeId).then((moved) => {
+                if (moved) { showNotification(t('notif.taskMoved'), 'success'); flashMovedCard(taskId); }
+                return moved;
+            });
         }
 
         function drag(event) {
-            event.dataTransfer.setData('taskId', event.target.dataset.taskId);
-            event.target.classList.add('dragging');
+            const taskEl = event.currentTarget;
+            event.dataTransfer.setData('taskId', taskEl.dataset.taskId);
+            event.dataTransfer.effectAllowed = 'move';
+            taskEl.classList.add('dragging');
+            startDragState(taskEl, false);
+            // Lift the card out once the browser has taken its drag image; its gap opens in the same frame, so nothing jumps.
+            requestAnimationFrame(() => {
+                if (!dragState || dragState.el !== taskEl) return;
+                placeDropZone(taskEl.parentElement, taskEl);
+                taskEl.classList.add('drag-source');
+            });
         }
+
+        // The columns' handlers (bound in renderKanban): only our own card drags are taken, not files or text.
+        function columnDragOver(event) {
+            if (!dragState || readOnly()) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+            showDropZone(event.currentTarget, event.clientY);
+        }
+
+        // Anywhere else on the page the gap goes back to where the card came from.
+        document.addEventListener('dragover', (event) => {
+            if (dragState && !dropColumnAt(event.target)) showDropZone(null);
+        });
 
         // Id of the card the dragged task should be inserted BEFORE, given a vertical
         // drop position (classic reorder pattern). Returns null to append at the end.
@@ -302,27 +427,15 @@
         }
 
         function drop(event) {
+            if (!dragState) return;
             event.preventDefault();
-            if (readOnly()) return;
-            const taskId = event.dataTransfer.getData('taskId');
-
-            // Find the target column's task list
-            let dropTarget = event.target;
-            while (dropTarget && !dropTarget.classList.contains('task-list')) {
-                dropTarget = dropTarget.parentElement;
-            }
-            if (!dropTarget || !dropTarget.classList.contains('task-list')) return;
-
-            const newStatus = dropTarget.closest('.kanban-column').dataset.columnId;
-            // Compute the drop position (which card to insert before) excluding the dragged card
-            const beforeId = getDropBeforeId(dropTarget, event.clientY, taskId);
-            const draggedEl = document.querySelector(`[data-task-id="${taskId}"]`);
-            if (draggedEl) draggedEl.classList.remove('dragging');
-
-            // moveTask handles both cross-column moves and within-column reordering
-            moveTask(taskId, newStatus, beforeId).then((moved) => {
-                if (moved) showNotification(t('notif.taskMoved'), 'success');
-            });
+            const columnEl = event.currentTarget;
+            const { taskId, el } = dragState;
+            const target = dropZoneTarget() || { status: columnEl.dataset.columnId, beforeId: null }; // the backlog rail: into the file
+            // Put the card in its gap now, so the board shows the result while the files are written.
+            if (dropZoneEl && dropZoneEl.isConnected && el.isConnected) dropZoneEl.replaceWith(el);
+            endDrag();
+            if (!readOnly()) moveAndFlash(taskId, target.status, target.beforeId);
         }
 
         // ===== Touch drag & drop (mobile) — HTML5 DnD does not fire on touch devices (issue #12) =====
@@ -343,6 +456,7 @@
                         if (touchDrag) {
                             touchDrag.active = true;
                             taskEl.classList.add('dragging');
+                            startDragState(taskEl, true);
                             if (navigator.vibrate) navigator.vibrate(10);
                         }
                     }, 250)
@@ -361,9 +475,7 @@
                     return;
                 }
                 e.preventDefault(); // block page scroll while dragging
-                const under = document.elementFromPoint(tch.clientX, tch.clientY);
-                const col = under && under.closest('.kanban-column:not(.is-archive)'); // the archive rail takes no drops
-                document.querySelectorAll('.kanban-column').forEach(c => c.classList.toggle('drop-target', c === col));
+                showDropZone(dropColumnAt(document.elementFromPoint(tch.clientX, tch.clientY)), tch.clientY);
             }, { passive: false });
 
             const endHandler = (e) => {
@@ -371,19 +483,12 @@
                 clearTimeout(touchDrag.timer);
                 if (touchDrag.active) {
                     e.preventDefault(); // suppress the synthetic click that follows a drag
-                    touchDrag.el.classList.remove('dragging');
                     const tch = e.changedTouches[0];
-                    const under = document.elementFromPoint(tch.clientX, tch.clientY);
-                    const col = under && under.closest('.kanban-column');
-                    document.querySelectorAll('.kanban-column').forEach(c => c.classList.remove('drop-target'));
-                    if (col) {
-                        const newStatus = col.dataset.columnId;
-                        const taskList = col.querySelector('.task-list');
-                        const beforeId = getDropBeforeId(taskList, tch.clientY, touchDrag.taskId);
-                        moveTask(touchDrag.taskId, newStatus, beforeId).then((moved) => {
-                            if (moved) showNotification(t('notif.taskMoved'), 'success');
-                        });
-                    }
+                    const col = e.type === 'touchend' ? dropColumnAt(document.elementFromPoint(tch.clientX, tch.clientY)) : null;
+                    const target = col && (dropZoneTarget() || (col.classList.contains('is-rail') ? { status: col.dataset.columnId, beforeId: null } : null));
+                    const { taskId } = touchDrag;
+                    endDrag();
+                    if (target) moveAndFlash(taskId, target.status, target.beforeId); // no gap = where it already is
                 }
                 touchDrag = null;
             };
