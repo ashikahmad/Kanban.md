@@ -119,6 +119,11 @@
             renderFormSubtasks();
             renderBlockedByField();
             modal.classList.add('active');
+            snapshotTaskForm(); // Esc closes the form only while it still holds this (13a-keyboard.js)
+            // Ready to type: the title has focus, and when editing the caret goes after the existing title
+            const titleInput = document.getElementById('taskTitle');
+            titleInput.focus();
+            titleInput.setSelectionRange(titleInput.value.length, titleInput.value.length);
         }
 
         function closeTaskModal() {
@@ -127,6 +132,7 @@
             formSubtasks = [];
             formBlockedBy = [];
             isEditMode = false;
+            kbRestoreFocus();
         }
 
         // Form subtasks management

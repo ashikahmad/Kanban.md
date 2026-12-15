@@ -43,6 +43,7 @@
             closeMenus();
             // Esc and a click on the backdrop close the read-only dialogs (not the edit form, so typing is never lost)
             if (boardDialogOpen()) closeBoardDialog();
+            else if (document.getElementById('shortcutsModal').classList.contains('active')) closeShortcutsDialog();
             else if (document.getElementById('shareModal').classList.contains('active')) closeShareDialog();
             else if (document.getElementById('taskModal').classList.contains('active')) closeModal();
             else if (document.getElementById('columnsModal').classList.contains('active')) closeColumnsModal();
@@ -53,6 +54,7 @@
         });
         document.addEventListener('mousedown', (e) => {
             if (e.target.id === 'boardDialog') closeBoardDialog();
+            else if (e.target.id === 'shortcutsModal') closeShortcutsDialog();
             else if (e.target.id === 'shareModal') closeShareDialog();
             else if (e.target.id === 'taskModal') closeModal();
             else if (e.target.id === 'columnsModal') closeColumnsModal();

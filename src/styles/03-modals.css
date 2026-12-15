@@ -61,3 +61,11 @@
         .archive-item .top { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); }
         .archive-item .top strong { font-size: var(--fs-md); }
         .archive-item .desc { color: var(--c-muted); font-size: var(--fs-sm); }
+
+        /* Keyboard shortcuts dialog (13a-keyboard.js) */
+        .kb-body h3 { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--c-muted); margin: var(--s-4) 0 var(--s-3); padding-top: var(--s-4); border-top: 1px solid var(--c-border); }
+        .kb-body h3:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+        .kb-list { display: grid; grid-template-columns: 13.5em 1fr; gap: var(--s-2) var(--s-4); align-items: center; margin: 0; }
+        .kb-list dt { white-space: nowrap; color: var(--c-muted); font-size: var(--fs-sm); }
+        .kb-list dd { margin: 0; font-size: var(--fs-sm); }
+        kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; border: 1px solid var(--c-border-strong); border-bottom-width: 2px; border-radius: var(--r-sm); background: var(--c-card); color: var(--c-text); font-family: var(--mono); font-size: var(--fs-xs, 11px); line-height: 1.5; text-align: center; }

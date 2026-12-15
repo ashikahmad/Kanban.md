@@ -777,6 +777,80 @@
   window.fetch = realFetch; freshStart();
 
   // ---- draft boards (03g-drafts.js) and the board list (03h-boards.js) ----
+  // Keyboard (13a-keyboard.js): keys are sent to the focused element, as a real key press would be.
+  const press = (key, opts = {}) => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...opts }));
+  const formOpen = () => document.getElementById('newTaskModal').classList.contains('active');
+
+  await check('keyboard: N opens the form with the title focused; Esc closes it only while untouched', async () => {
+    await fresh();
+    document.body.focus(); press('n');
+    ok(formOpen() && document.activeElement.id === 'taskTitle', 'form open, title focused');
+    press('Escape'); ok(!formOpen(), 'an untouched form closes on Esc');
+    await settle(); ok(!document.activeElement.closest('.modal'), 'focus left the closed form');
+    press('n'); const title0 = document.getElementById('taskTitle'); title0.value = 'Half written';
+    press('Escape');
+    ok(formOpen() && discardDialogOpen(), 'a changed form asks first');
+    eq(document.activeElement.id, 'discardNo', 'Cancel has focus, so Enter keeps the form');
+    press('Escape'); ok(!discardDialogOpen() && formOpen(), 'Esc closes only the question');
+    eq(document.activeElement, title0, 'back where the cursor was');
+    eq(title0.value, 'Half written', 'text kept');
+    document.querySelector('#newTaskForm .actions .btn-secondary').click(); ok(discardDialogOpen(), 'Cancel asks too');
+    document.getElementById('discardNo').click(); ok(formOpen() && !discardDialogOpen(), 'its Cancel keeps editing');
+    press('Escape'); press('d'); ok(!formOpen() && !discardDialogOpen(), 'D discards and closes');
+    openTaskModal(tasks[0]);
+    const title = document.getElementById('taskTitle');
+    ok(document.activeElement === title && title.selectionStart === title.value.length, 'editing: caret after the title');
+    closeTaskModal();
+  });
+
+  await check('keyboard: Enter in the subtask box adds it; Ctrl+Enter saves from a text area and selects the new card', async () => {
+    await fresh();
+    const n = tasks.length;
+    openTaskModal();
+    document.getElementById('taskTitle').value = 'Made with the keyboard';
+    const sub = document.getElementById('formSubtaskInput'); sub.value = 'first step'; sub.focus(); press('Enter');
+    ok(formOpen() && formSubtasks.length === 1, 'subtask added, form still open');
+    document.getElementById('taskNotes').focus(); press('Enter', { ctrlKey: true });
+    eq(tasks.length, n + 1, 'task created');
+    const made = tasks[tasks.length - 1];
+    eq([made.title, made.subtasks.length], ['Made with the keyboard', 1]);
+    await settle();
+    eq(document.activeElement.dataset.taskId, made.id, 'focus is on the new card');
+  });
+
+  await check('keyboard: arrows move between cards, Shift+arrow moves the card, E edits', async () => {
+    await fresh();
+    const grid = () => kbGrid().filter((c) => c.cards.length);
+    const first = grid()[0].cards[0];
+    kbFocusCard(first);
+    press('ArrowDown'); eq(document.activeElement, grid()[0].cards[1], 'down');
+    press('ArrowUp'); press('ArrowRight'); eq(document.activeElement, grid()[1].cards[0], 'right');
+    const id = document.activeElement.dataset.taskId, from = tasks.find((x) => x.id === id).status;
+    let asked = 0; window.confirm = () => { asked++; return false; };
+    press('ArrowLeft', { shiftKey: true }); await settle(); await settle();
+    press('ArrowDown', { shiftKey: true }); await settle(); await settle();
+    window.confirm = realConfirm;
+    eq(asked, 0, 'keyboard moves never ask about manual order');
+    ok(tasks.find((x) => x.id === id).status !== from, 'moved to the column on the left');
+    eq(document.activeElement.dataset.taskId, id, 'focus follows the card');
+    eq(document.querySelectorAll('#kanbanBoard .task-card[tabindex="0"]').length, 1, 'one card in the tab order');
+    press('e'); ok(formOpen() && document.getElementById('taskEditId').value === id, 'E edits the card');
+    closeTaskModal();
+  });
+
+  await check('dropdowns: typing a letter selects the matching option, as a native select does', async () => {
+    await fresh();
+    openTaskModal();
+    const trigger = document.querySelector('#taskStatus ~ .dd-trigger'); trigger.focus();
+    const status = () => document.getElementById('taskStatus').value;
+    press('i'); eq(status(), 'in-progress', 'i finds In Progress');
+    press('i'); eq(status(), 'review', 'i again cycles to In Review');
+    await new Promise((r) => setTimeout(r, 600));
+    press('d'); press('o'); eq(status(), 'done', 'a typed prefix');
+    ok(formOpen(), 'letters never reach the board shortcuts');
+    closeTaskModal();
+  });
+
   const realPicker = window.showDirectoryPicker, realAlert = window.alert, realPrompt = window.prompt;
   const dropDrafts = async () => { for (const d of await loadDrafts()) await deleteDraft(d.id); };
   const dialogButton = (label) => [...document.querySelectorAll('#boardDialogActions button')].find((b) => b.textContent.trim() === label);

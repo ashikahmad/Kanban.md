@@ -114,6 +114,7 @@
             background: var(--c-pop); border-radius: var(--r-md); box-shadow: var(--shadow-pop); }
         .dd-opt { display: flex; align-items: center; gap: var(--s-2); height: 32px; padding: 0 var(--s-2); border-radius: var(--r-sm); font-size: var(--fs-md); color: var(--c-text); cursor: pointer; outline: none; }
         .dd-opt:hover, .dd-opt:focus { background: var(--c-hover); }
+        .dd-opt:focus-visible { background: var(--c-fill); outline: none; }
         .dd-opt[aria-selected="true"] { font-weight: 600; }
         .dd .prio { cursor: inherit; }
         .dd-compact { min-width: 120px; }
@@ -145,6 +146,8 @@
         }
         .fopt { display: flex; align-items: center; gap: var(--s-2); height: 30px; padding: 0 var(--s-2); border-radius: var(--r-sm); font-size: var(--fs-sm); color: var(--c-text); font-weight: 400; cursor: pointer; }
         .fopt:hover { background: var(--c-hover); }
+        .fopt:has(input:focus-visible) { background: var(--c-fill); } /* the keyboard highlights the whole row, as in the other dropdowns */
+        .fopt input:focus-visible { outline: none; }
         .fopt input { width: 14px; height: 14px; accent-color: var(--c-accent); flex: none; }
         .fopt span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .fempty { padding: var(--s-2); font-size: var(--fs-xs); color: var(--c-faint); }
