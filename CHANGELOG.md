@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.0 (2026-12-16)
 
 ### Changed: filtering and search ease the board into place
 
@@ -24,3 +24,20 @@ The file order is the board order again, so a board reads the same in any Markdo
 - **Boards that already have `**Order**` lines keep their order.** The app, the CLI and the MCP server still read the keys, and the next save puts the task blocks in the order the keys showed and removes the lines. That save is a one-time larger diff.
 - CLI and MCP: `sort` / `sort_tasks` keep only `--mode blocks` (sort the file by task id). The modes `ids`, `positions` and `clear` are refused with a pointer. `order` is no longer a task field in `update`, `create`, `get_board` rows or the MCP schemas, and `get_config` no longer reports `manualOrder`.
 - The trade-off: moving a task to a specific spot rewrites its block (a larger git diff for a task with long notes) instead of changing one line.
+
+### Added: keyboard-first task creation and board shortcuts
+
+- **N** opens the new task form with the cursor in the title, so a task is **N**, type, **Enter**. **Ctrl/⌘+Enter** saves from any field, **Enter** in the subtask box adds the subtask, and **Esc** closes the form (asking **Discard changes?** first if something changed).
+- **/** jumps to search, **?** lists the shortcuts (also ☰ › **Keyboard shortcuts**).
+- Arrow keys or **H J K L** move between cards, **Enter** opens one, **E** edits it, and **Shift** with an arrow moves the card to the next column or one place up or down. One card is in the Tab order, so a large board is still one Tab stop.
+- New strings are in English and French; German and Chinese fall back to English (TASK-018).
+
+### Changed: opening a board from a web address
+
+- Opening `?board=` from another site now shows one focused screen: the site and path with **Open board** / **Don't open**, then *Opening board…* while it downloads, then the board or a clear error with **Try again**, **Open another address** or **Back to start**. It no longer stacks on top of the welcome screen.
+
+### Added: board switcher, draft boards and an installable app
+
+- **Draft boards.** The first visit opens an empty *Untitled* board kept in the browser, so the app works at once, in any browser. **Save as…** names it and writes `kanban.md` and `archive.md` into a folder (Firefox and Safari download the two files). Drafts can be deleted, with **Save as… first** offered.
+- **Board switcher.** Boards are named by their `# title`. The header dropdown lists the open boards (drafts, folders, web boards) with where each lives and a × to close it; ☰ › **Open recent** lists closed ones, with a lock when the browser wants a new OK to edit a folder. **Rename board** rewrites only the `# title` line.
+- **Installable app.** The hosted app at ashikahmad.github.io/Kanban.md/app/ has a manifest, icons and a service worker, so it installs as an app and opens offline. Boards are never cached. `kanbanmd.html` stays one plain file. See `docs/installed-app.md`.

@@ -8,7 +8,7 @@ A tour of what the app does, in the order you will meet it.
 ## The board
 
 - **Columns** are yours to define: the default is To Do, In Progress, Review and Done. Change them from the burger menu → **Columns**.
-- **Drag and drop** moves a card between columns. On touch screens, drag works too, and each column has its own **+** button.
+- **Drag and drop** moves a card between columns or within one. While you drag, the target column is tinted and a card-sized slot opens where the card will land, so what you see is what the file gets. On touch screens (long-press, then drag) the card stays in place, dimmed, while the slot shows where it goes. Each column also has its own **+** button. A card that just moved glows briefly.
 - **One scroller:** scroll anywhere and every column moves together. Column titles stay put.
 - **Layout:** columns are at least 280px wide, share any extra space (up to 460px each), and the board scrolls sideways when they do not fit.
 - **Counters** next to each title show how many tasks a column holds.
@@ -46,6 +46,7 @@ Every change is saved the moment you make it. There is no Save button.
 - **Values within one filter are alternatives (OR).** Ticking `feature` and `bug` shows cards that have either.
 - **Different filters combine (AND).** `feature or bug` **and** `Frontend or Backend`.
 - Search and filters also combine: a card must match both.
+- Cards that stay slide to their new spots as you type or change a filter, and the rest fade out, so the board does not jump. With the system's reduce-motion setting on, it changes at once.
 - Active values show as chips under the toolbar. Remove one with ✕, or use **Clear all**.
 - When the header has no room for them beside the search field, the four buttons collapse into one **Filters** button with a badge.
 - Values from archived tasks stay available in the filters and autocomplete.

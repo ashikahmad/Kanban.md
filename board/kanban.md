@@ -1,6 +1,6 @@
 # Kanban.md Project Board
 
-<!-- Config: Last Task ID: 41 -->
+<!-- Config: Last Task ID: 44 -->
 <!-- Format: v3 -->
 <!-- Kanban.md board. Format, rules and tools (app, CLI, MCP): https://github.com/ashikahmad/Kanban.md -->
 
@@ -21,11 +21,12 @@
 ## Tasks
 
 ### TASK-001 | Read-only board from a URL
-**Status**: in-progress  
+**Status**: done  
 **Priority**: Low  
 **Category**: App  
 **Created**: 2026-10-22  
 **Started**: 2026-10-22  
+**Finished**: 2026-12-14  
 **Tags**: #app #site  
 
 Open a public board with ?board=<url-to-kanban.md> and view it read-only. Built on a data-source layer: a folder source reads and writes the project folder as today; a web source reads kanban.md, archive.md and the backlog file from the URL and is always read-only. The same layer later carries browser storage (TASK-004) and Save as folder project (TASK-003). Design: docs/design/github-pages-plan.md.
@@ -41,6 +42,7 @@ Decisions: same-origin URLs load at once, other hosts ask first; ?board= in the 
 
 **Notes**:
 Built on branch plan/read-only-url-board in three commits (data sources, web board, site and docs). The security pass found and fixed one injection: the code block label in task text was inserted unescaped. Waiting on review; move to Done once merged.
+Result: shipped. ?board= opens a web board read-only (2026-10-22); PR #10 (2026-12-14) gave it a focused screen for the ask, the wait and the error. Docs: docs/using-the-board.md#viewing-a-board-from-the-web.
 
 ### TASK-002 | Sample boards menu in the app
 **Status**: ideas  
@@ -60,17 +62,22 @@ A menu item that opens the demo board and this project board for a quick look. D
 
 One-time "Save as folder project" that writes kanban.md and archive.md, with no ongoing sync. Download as files where the folder picker is unavailable.
 
+**Notes**:
+Drafts (TASK-004, PR #9) have Save as… to a folder, which covers browser boards. Still open: Save as for a read-only web or picked-folder board.
+
 ### TASK-004 | Browser-storage mode
-**Status**: ideas  
+**Status**: done  
 **Priority**: Low  
 **Category**: App  
 **Created**: 2026-10-22  
+**Finished**: 2026-12-14  
 **Tags**: #app  
 
 Keep a board inside the browser with no folder, which makes the app interactive in Firefox and Safari: edits are kept locally and written to files only when the user chooses ('Save to files'). Needs clear indicators of where the data is and whether it differs from the folder it came from or from the last export; UX notes: sources-ux.md in the git history. Agents can read it only while a tab is open (no bridge yet). Pairs with TASK-035 (open a folder read-only, then make an editable copy) and TASK-003 (save as folder project / download). Design notes: docs/design/browser-storage-plan.md.
 
 **Notes**:
 Not doing it for now. Prefer `kanbanmd serve` as described in TASK-037
+Result: shipped as draft boards in PR #9. A draft is kept in IndexedDB, opens first on a new visit, works in any browser, and Save as… writes kanban.md and archive.md into a folder (Firefox and Safari download them). Agents cannot see a draft until it is saved. Docs: docs/using-the-board.md#draft-boards.
 
 ### TASK-005 | Shared task viewer, editor and exporter page
 **Status**: ideas  
@@ -128,13 +135,17 @@ Link files to a task and mention people in notes.
 A gentle reminder for tasks due soon, without sending anything off the machine.
 
 ### TASK-011 | Full offline mode with a service worker
-**Status**: ideas  
+**Status**: done  
 **Priority**: Low  
 **Category**: App  
 **Created**: 2026-10-22  
+**Finished**: 2026-12-14  
 **Tags**: #app #site  
 
 Installable app that works offline when hosted.
+
+**Notes**:
+Result: shipped in PR #9. The hosted app has a manifest, icons and sw.js (network-first page, boards never cached), installs as a PWA and opens offline. kanbanmd.html stays one plain file. Docs: docs/installed-app.md.
 
 ### TASK-012 | IDE plugin
 **Status**: ideas  
@@ -173,13 +184,17 @@ Expose board tools through the emerging page-level tool API. Support still needs
 Offer the board and common workflows as MCP resources and prompts, beyond tools.
 
 ### TASK-016 | Publish the CLI and MCP server on npm
-**Status**: ideas  
+**Status**: done  
 **Priority**: Low  
 **Category**: CLI  
 **Created**: 2026-10-22  
+**Finished**: 2026-11-09  
 **Tags**: #cli #mcp  
 
 Install with npx or npm i -g instead of cloning the repository.
+
+**Notes**:
+Result: published as @ashikahmad/kanbanmd 2.1.0 on npm (2026-11-09). npx -y @ashikahmad/kanbanmd init / mcp / serve.
 
 ### TASK-017 | Per-task change attribution
 **Status**: ideas  
@@ -198,6 +213,9 @@ An optional Updated field, or marking who (a person or an agent) last changed a 
 **Tags**: #app #need-help  
 
 New strings added recently exist in English and French only; German and Simplified Chinese fall back to English. Native speakers welcome: strings live in src/scripts/02-i18n.js.
+
+**Notes**:
+PR #12 (keyboard shortcuts) added more English and French only strings: the kb.* keys (shortcut list) and discard.* (Discard changes?).
 
 ### TASK-019 | Replace the browser confirm/prompt dialogs with in-app ones
 **Status**: planned  
@@ -226,6 +244,9 @@ Done tasks with no Finished date cannot be aged, so they never appear in the "ar
 
 Order keys are ignored for tasks in backlog.md today.
 
+**Notes**:
+No longer needed after TASK-041: there are no Order keys, so backlog.md is in file order like kanban.md.
+
 ### TASK-022 | Manual test pass in Chrome with the real folder picker
 **Status**: planned  
 **Priority**: High  
@@ -236,21 +257,26 @@ Order keys are ignored for tasks in backlog.md today.
 The automated page checks use a fake in-memory folder; the real File System Access picker needs a person to click through once per release.
 
 ### TASK-023 | GitHub Pages product site
-**Status**: planned  
+**Status**: done  
 **Priority**: Medium  
 **Category**: Site  
 **Created**: 2026-10-22  
+**Finished**: 2026-10-22  
 **Tags**: #site  
 
 A first product page that links to this board, hosts the app, and later offers sample boards. Plan and hand-off brief: docs/design/github-pages-plan.md.
 
+**Notes**:
+Result: the site is live at ashikahmad.github.io/Kanban.md (landing page, hosted app, example boards and this board), built by npm run build:site and deployed by .github/workflows/pages.yml on every push to master.
+
 ### TASK-024 | Rewrite the README and docs; open this board
-**Status**: in-progress  
+**Status**: done  
 **Priority**: High  
 **Category**: Docs  
 **Assigned**: @ashikahmad  
 **Created**: 2026-10-22  
 **Started**: 2026-10-22  
+**Finished**: 2026-10-22  
 **Tags**: #docs  
 
 The README now describes what Kanban.md is today, and the details live in docs/. The fork history moves to its own page. Good enough first, polish later.
@@ -263,6 +289,9 @@ The README now describes what Kanban.md is today, and the details live in docs/.
 - [x] Write the GitHub Pages hand-off doc
 - [x] Translate the README to French
 - [x] Check every link
+
+**Notes**:
+Result: all subtasks done; README, readmeFR and docs/ have been kept current since (last pass 2026-12-16 for drafts, keyboard and file order).
 
 ### TASK-025 | Interface redesign
 **Status**: done  
@@ -363,6 +392,9 @@ Optional per-task Order keys so cards can be arranged by hand.
 - [x] Each later move changes two lines
 - [x] Menu switch to turn it on or off and to reset to id order
 
+**Notes**:
+Superseded by TASK-041 (2026-12-15): Order keys are gone, the file order is the board order.
+
 ### TASK-031 | Housekeeping and backlog file
 **Status**: done  
 **Priority**: Medium  
@@ -396,13 +428,17 @@ Share a task as plain text or as a Markdown block another board can import.
 - [x] Copy and the system share sheet
 
 ### TASK-033 | Task links: Blocked by
-**Status**: in-progress  
+**Status**: done  
 **Priority**: Medium  
 **Category**: Format  
 **Created**: 2026-11-03  
+**Finished**: 2026-11-04  
 **Tags**: #app #cli #mcp #format  
 
 A task can list the tasks it waits on (**Blocked by**: TASK-007, TASK-012). Only that direction is stored; what a task blocks is derived. The card shows a lock with the number of blockers still open; the details list both directions and link to them; a TASK-012 in a description becomes a link. A blocker in the backlog file counts as open and can be moved to the board from the details. Advice only: nothing is enforced, and there are no link types, graph or auto-status changes on purpose (that is where a tracker is the better tool). Older versions read the line as description text.
+
+**Notes**:
+Result: shipped (2026-11-04, commits 03df0d4 and 10f531d): Blocked by line in the format, lock count on cards, both directions in the details, blockedBy in CLI and MCP.
 
 ### TASK-034 | Revisit the Dependencies section
 **Status**: ideas  
@@ -414,34 +450,39 @@ A task can list the tasks it waits on (**Blocked by**: TASK-007, TASK-012). Only
 The parser reserves **Links**, **Review** and **Dependencies** as sections that are kept verbatim and cannot be edited (core/board.js, core/patch.js; the page reports them as unsupported). Nothing reads them and the format has no spec for them; they exist so hand-written or imported sections survive the v3 migration. With **Blocked by** now the real way to link tasks, decide: keep the preserved sections as they are, make them editable (and define a format), or drop the support. Questions to answer: do any real boards use them, what would editing look like, and does dropping them risk losing text on old files.
 
 ### TASK-035 | Firefox and Safari: open a local folder read-only (picked-folder source)
-**Status**: in-progress  
+**Status**: done  
 **Priority**: Medium  
 **Category**: App  
 **Created**: 2026-11-07  
+**Finished**: 2026-11-08  
 **Tags**: #app  
 
 Folder mode needs showDirectoryPicker, which Firefox and Safari lack. Add a 'picked folder' data source next to folderSource and webSource (src/scripts/03a-sources.js): read kanban.md, archive.md and the backlog file from an <input webkitdirectory> pick, writable: false, same read-only banner as the web board (03b-web-board.js). No polling: the files are a snapshot, so offer 'Pick again' to refresh. Where showDirectoryPicker is missing, the Folder button leads here instead of a dead end. Saving back is out of scope: editing in these browsers comes from kanbanmd serve (TASK-037); a browser-storage source (TASK-004) is parked. Mozilla thread 1264779 is only about file:// links and does not help.
 
 **Notes**:
 Built: picked-folder source (pickedSource in 03a-sources.js, 03c-picked-folder.js), hidden webkitdirectory input used when showDirectoryPicker is missing. Checked with simulated Firefox files in the page: good folder, nested and non-md files ignored, no kanban.md, not a board, write refused. Banner: Read-only, Pick the folder again, Edit with kanbanmd (copies the serve command). Not checked in a real Firefox; drag-and-drop not added.
+Result: shipped in a30f98e. Still open, as follow-ups if needed: a run in a real Firefox, drag and drop of a folder.
 
 ### TASK-036 | One-line install: npm package, kanbanmd init, project .mcp.json
-**Status**: in-progress  
+**Status**: done  
 **Priority**: Medium  
 **Category**: MCP  
 **Created**: 2026-11-07  
+**Finished**: 2026-11-09  
 **Tags**: #mcp #cli  
 
 Agents fall back to editing kanban.md by hand when the MCP is not configured. Plan: see 'Plan: installer' in firefox-serve-brief.md in the git history. One npm package 'kanbanmd' (check the name is free): bin kanbanmd with commands mcp, serve, init; @modelcontextprotocol/sdk is the only dependency (kept, loaded lazily by 'mcp'). 'npx -y kanbanmd init' (offline, idempotent, --dry-run): default board if missing; merge mcpServers.kanban into project .mcp.json (keep other servers, abort on invalid JSON); copy the skill; marker-delimited use-the-tools block in AGENTS.md and CLAUDE.md. Also 'claude mcp add kanban -- npx -y kanbanmd mcp'. Tests: init cases, npm pack file list, packed tarball runs help, serve and an MCP handshake. Docs: ai-agents.md and README one-liners. Needs the owner's npm account to publish.
 
 **Notes**:
 Built, not published. Package @ashikahmad/kanbanmd (scoped), commands mcp / serve / init; init --agent claude,cursor,vscode,gemini,codex,generic|all (asks on a terminal), idempotent, never overwrites what it did not write, --dry-run. SDK is the only dependency (moved to root; mcp/package.json removed). 12 new tests (334 pass); packed tarball installed in an empty project and init, board, serve and an MCP handshake (14 tools) all worked. Docs updated. Left: set repository fields after the repo move (TASK-038), then npm publish by the owner, then check the one-liners from a clean folder. Details: drafts/firefox-serve-brief.md.
+Result: @ashikahmad/kanbanmd 2.1.0 published on npm on 2026-11-09 with repository fields pointing at the new repo; the README and site one-liners use it.
 
 ### TASK-037 | kanbanmd serve: local service that serves the page and makes any browser read-write
-**Status**: in-progress  
+**Status**: done  
 **Priority**: Medium  
 **Category**: App  
 **Created**: 2026-11-07  
+**Finished**: 2026-11-08  
 **Tags**: #app #cli  
 
 Run 'kanbanmd serve --dir .' (zero-dependency node:http, 127.0.0.1, stable default port 4777 then next free). It serves the bundled kanbanmd.html and a small API, so the page and API always match and Firefox/Safari edit the real folder; agents see the same files. The page uses a new serviceSource (read/version/write over fetch, If-Match etag, same polling/merge as folderSource; SSE push optional).
@@ -454,6 +495,7 @@ Decision: scope stays one folder. No --root project list, no folder browser; one
 Menu pass: sources grouped first (Open folder…, Open from a web address…), then board tools, project, app. On a served page the folder item reads 'Open another folder…' and a 'Back to <folder>' item returns to the served board. In browsers without folder editing it reads 'Open folder (read-only)…'. Empty separators hide. German and Chinese strings added for web.*, picked.*, service.*.
 Review pass: footer status bar replaces the source banner. Shows the open source and, on a served page, the served board's state (ok / stopped / expired) even while another source is open; a chip returns to the served board; 'Synced hh:mm:ss' on the right. Fixed: ?board= now wins over the served board, 401/403 shows 'Session expired', Firefox served page keeps the read-only label, empty picked folder says so, t() no longer mangles $& in names, service key uses the full path. Skipped: If-Match from the page (needs a per-file version in write()), page-side unit tests.
 Refresh pass: the footer's read time on a read-only board is now a button with a trailing refresh icon. A web board is fetched again; a picked folder opens an explainer dialog (choose the same folder again; another folder opens that board). Read-only sources use a text fingerprint as their version, so a refresh toasts 'Board updated' or 'Already up to date' and only redraws on change. The 'Refresh folder…' menu item is gone.
+Result: shipped in a30f98e (kanbanmd serve, in 2.1.0). Still open, as follow-ups if needed: SSE push, a hosted-page opt-in (--allow-origin), If-Match from the page, open-browser check on Windows and Linux, a real Firefox run.
 
 ### TASK-038 | Move to a fresh GitHub repo (leave the fork network)
 **Status**: done  
@@ -502,4 +544,46 @@ A shortcut for the board switcher and Open recent, following the keyboard shortc
 **Tags**: #format #app #cli #mcp  
 
 Order keys are gone, so the file reads in board order in any Markdown editor. Legacy keys are read, and the next write turns them into file order and removes them. See PR #13.
+
+### TASK-042 | Board switcher: names from the # title, open boards, Open recent
+**Status**: done  
+**Priority**: Medium  
+**Category**: App  
+**Created**: 2026-12-14  
+**Started**: 2026-12-14  
+**Finished**: 2026-12-14  
+**Tags**: #app  
+
+Boards are named by their # title. The header dropdown lists the open boards (drafts, folders, web boards); ☰ › Open recent lists closed ones with a lock when a folder needs a new OK. Rename board rewrites only the # title line. Docs: docs/using-the-board.md (Several boards).
+
+**Notes**:
+Result: shipped in PR #9 with draft boards (TASK-004) and the installable app (TASK-011). Storage is one boards list in IndexedDB; the older recentProjects and drafts lists are copied in once. Strings in en, fr, de and zh_cn. Keyboard access for the switcher is TASK-040.
+
+### TASK-043 | Drop zone while dragging cards
+**Status**: done  
+**Priority**: Medium  
+**Category**: App  
+**Created**: 2026-12-15  
+**Started**: 2026-12-15  
+**Finished**: 2026-12-15  
+**Tags**: #app  
+
+While a card is dragged, the target column is tinted and a card-sized slot opens where it will land; the drop puts it in that gap, so the board matches the file. Touch keeps the card in place, dimmed. A moved card glows briefly.
+
+**Notes**:
+Result: shipped in PR #16 (src/scripts/08-board.js, 02-board.css, 00-variables.css). Page checks added in test/tools/page-checks.js. Docs: docs/using-the-board.md (The board).
+
+### TASK-044 | Ease the board into place when filtering or searching
+**Status**: done  
+**Priority**: Medium  
+**Category**: App  
+**Created**: 2026-12-16  
+**Started**: 2026-12-16  
+**Finished**: 2026-12-16  
+**Tags**: #app  
+
+Filtering or searching no longer makes the board jump: cards that stay slide, cards that leave fade out, returning ones fade in; the chip row opens smoothly. Only cards on screen animate; reduce-motion changes the board at once.
+
+**Notes**:
+Result: shipped in PR #17 (src/scripts/08c-board-motion.js, 06-filters.js). Page checks added. Docs: docs/using-the-board.md (Search and filters).
 

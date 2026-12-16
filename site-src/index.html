@@ -40,6 +40,7 @@ body { background: var(--c-page); color: var(--c-text); font: var(--fs-md)/1.6 v
 a { color: var(--c-accent); text-decoration: none; }
 a:hover { color: var(--c-accent-hover); text-decoration: underline; }
 code { font: 0.9em var(--mono); background: var(--c-fill); padding: 0.1em 0.35em; border-radius: 6px; }
+kbd { font: 0.85em var(--mono); background: var(--c-card); border: 1px solid var(--c-border-strong); border-bottom-width: 2px; padding: 0.05em 0.4em; border-radius: 5px; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
 
 /* Logo: themed through the --logo-* tokens */
@@ -173,7 +174,7 @@ footer p + p { margin-top: 8px; }
         <span class="b"><svg aria-hidden="true"><use href="#br-firefox"/></svg>Firefox*</span>
         <span class="b"><svg aria-hidden="true"><use href="#br-safari"/></svg>Safari*</span>
       </div>
-      <p class="note small">*In Firefox and Safari you can open a folder read-only, view any board from the web, or edit the real folder by running <code>kanbanmd serve</code> in it. Your files stay on your machine.</p>
+      <p class="note small">*In Firefox and Safari you can use draft boards kept in the browser, open a folder read-only, view any board from the web, or edit the real folder by running <code>kanbanmd serve</code> in it. Your files stay on your machine.</p>
     </div>
 
     <div class="shot">
@@ -208,12 +209,12 @@ footer p + p { margin-top: 8px; }
         <div class="card">
           <div class="ico"><svg viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-6 3-11 7"/></svg></div>
           <h3>Fits in git</h3>
-          <p>Edits are small line-level patches: moving a card changes one line, so diffs and reviews stay readable.</p>
+          <p>Edits are small line-level patches: moving a card to another column changes one line, and the file reads in the same order as the board.</p>
         </div>
         <div class="card">
           <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg></div>
           <h3>A real board</h3>
-          <p>Columns you define, drag and drop, subtasks, priorities, tags, assignees, due dates, filters, an archive, several projects, light and dark themes, four languages.</p>
+          <p>Columns you define, drag and drop, subtasks, priorities, tags, assignees, due dates, filters, an archive, several projects, light and dark themes, four languages, and keyboard shortcuts for everything.</p>
         </div>
         <div class="card">
           <div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg></div>
@@ -240,7 +241,7 @@ footer p + p { margin-top: 8px; }
           <ul class="plain no">
             <li><strong>Not a hosted service.</strong> No accounts, permissions, notifications or live co-editing. Teams share a board through git or a synced folder.</li>
             <li><strong>Not a server or an API.</strong> Agents use the CLI and the MCP server; there is no HTTP API.</li>
-            <li><strong>Editing in place needs a Chromium browser.</strong> Opening and editing your own folder directly needs Chrome, Edge, Opera or Brave on desktop. In Firefox and Safari you can open a folder read-only, open any board from a web address, or edit the real folder by running <code>kanbanmd serve</code> in it (needs Node).</li>
+            <li><strong>Editing in place needs a Chromium browser.</strong> Opening and editing your own folder directly needs Chrome, Edge, Opera or Brave on desktop. In Firefox and Safari you can work on a draft board in the browser, open a folder read-only, open any board from a web address, or edit the real folder by running <code>kanbanmd serve</code> in it (needs Node).</li>
             <li><strong>Not a reporting tool.</strong> There are no charts or time tracking yet.</li>
           </ul>
         </div>
@@ -249,13 +250,13 @@ footer p + p { margin-top: 8px; }
 
     <section id="start">
       <h2>Try it</h2>
-      <p class="sub">Nothing to install and nothing uploaded. The app reads and writes the folder you pick, on your machine.</p>
+      <p class="sub">Nothing to install and nothing uploaded. A draft stays in your browser, and a folder board stays in your folder, on your machine.</p>
       <ol class="steps">
-        <li><a href="app/">Open the app</a> in Chrome, Edge, Opera or Brave.</li>
-        <li>Pick a folder. If it is empty, the app creates <code>kanban.md</code> and <code>archive.md</code> for you.</li>
+        <li><a href="app/">Open the app</a>. It starts on a draft board kept in your browser, so you can add tasks at once: press <kbd>N</kbd>, type, <kbd>Enter</kbd>.</li>
+        <li>When the board should live with your project, choose <strong>Save as…</strong> or <strong>Open folder…</strong> (Chrome, Edge, Opera or Brave). If the folder is empty, the app creates <code>kanban.md</code> and <code>archive.md</code> for you.</li>
         <li>Want to look around first? <a href="app/?board=../examples/orbit-product-board/kanban.md">Open the demo board</a> read-only, in any browser. To try editing it, download the <a href="@REPO@/tree/master/docs/examples/orbit-product-board"><code>docs/examples/orbit-product-board</code></a> folder and pick that.</li>
       </ol>
-      <p class="note">Prefer a local copy? Download <a href="@REPO@/blob/master/kanbanmd.html"><code>kanbanmd.html</code></a> and open it in your browser. More options are in <a href="@REPO@/blob/master/docs/getting-started.md">Getting started</a>. Your browser may ask again for folder permission each session.</p>
+      <p class="note">Want it in its own window? Install the hosted app from the address bar; it works offline (<a href="@REPO@/blob/master/docs/installed-app.md">how</a>). Prefer a local copy? Download <a href="@REPO@/blob/master/kanbanmd.html"><code>kanbanmd.html</code></a> and open it in your browser. More options are in <a href="@REPO@/blob/master/docs/getting-started.md">Getting started</a>. Your browser may ask again for folder permission each session.</p>
     </section>
 
     <section>
