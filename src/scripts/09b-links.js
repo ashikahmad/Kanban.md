@@ -166,7 +166,7 @@
                     return `<span class="chip"><span class="task-id">${escapeHtml(id)}</span>${e ? ` ${escapeHtml(e.task.title)}` : ` ${escapeHtml(t('links.unknown'))}`}<button type="button" data-unblock="${escapeHtml(id)}" aria-label="${escapeHtml(t('tooltip.delete') + ' ' + id)}">&times;</button></span>`;
                 }).join('')}</div>
                 <input type="text" id="taskBlockedBy" list="blockedByList" placeholder="${escapeHtml(t('links.add'))}" autocomplete="off">
-                <datalist id="blockedByList">${options.map((e) => `<option value="${escapeHtml(e.task.id)}">${escapeHtml(e.task.title)}</option>`).join('')}</datalist>
+                <datalist id="blockedByList"></datalist>
                 <small>${escapeHtml(t('links.help'))}</small>
                 <small id="taskBlockedByError" class="link-error" role="alert" hidden></small>`;
             const input = document.getElementById('taskBlockedBy');
@@ -181,11 +181,21 @@
                 if (!hit.length) hit = options.filter((e) => e.task.title.toLowerCase().includes(q.toLowerCase()));
                 if (!hit.length) return fail('links.noMatch', q);
                 if (hit.length > 1) return fail('links.severalMatches', q);
-                formBlockedBy.push(hit[0].task.id);
+                // Enter also fires "change" on this input, so empty it first: a second add() then finds nothing to add
+                input.value = '';
+                if (!formBlockedBy.includes(hit[0].task.id)) formBlockedBy.push(hit[0].task.id);
                 renderBlockedByField();
                 document.getElementById('taskBlockedBy').focus();
             };
-            input.addEventListener('input', () => { error.hidden = true; input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); });
+            // The suggestion list fills only from the 2nd character typed, so focusing the field on a big board
+            // doesn't open a long list of every task. The browser filters the options against what is typed.
+            const list = document.getElementById('blockedByList');
+            const listHtml = options.map((e) => `<option value="${escapeHtml(e.task.id)}">${escapeHtml(e.task.title)}</option>`).join('');
+            const syncList = () => {
+                const want = input.value.trim().length >= 2;
+                if (want !== list.hasChildNodes()) list.innerHTML = want ? listHtml : '';
+            };
+            input.addEventListener('input', () => { syncList(); error.hidden = true; input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); });
             input.addEventListener('change', add);
             input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
             wrap.querySelectorAll('[data-unblock]').forEach((b) => b.addEventListener('click', () => {

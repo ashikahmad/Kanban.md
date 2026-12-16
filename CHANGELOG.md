@@ -7,6 +7,8 @@
 - In the task form, a date field with no date shows its dd/mm/yyyy hint in the faint placeholder color, like the other fields' hints, instead of in full text color. A field with a date keeps the normal color.
 - The date fields' calendar icon is drawn in the same muted style as the dropdown chevrons and lines up with them, so it no longer sits with extra space on its right.
 - **Blocked by** shows the same chevron as the other dropdowns, in the same spot, instead of the browser's small black triangle.
+- **Blocked by** suggests tasks only once you have typed two characters, so clicking into it on a big board no longer opens a long list of every task. Typing a single id digit and pressing Enter still adds that task.
+- Pressing Enter in **Blocked by** no longer adds the same task twice.
 - The fourth date field no longer pokes out of the form's right edge when the form is narrow.
 - **Description** and **Notes** both end with a quiet *Markdown supported* line. Hover it, tab to it, or tap it to see the syntax, every example written as you would type it: `**bold**`, `*italic*`, `` `code` ``, `- lists`, `[links](url)`, and for Notes `**Subsections**:`. Description has always shown Markdown on the card and in the task view, but the form never said so.
 
