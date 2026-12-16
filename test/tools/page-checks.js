@@ -188,6 +188,31 @@
     ok(proj.files['kanban.md'].includes('TASK-020 | Edited from the form'), 'edit saved');
   });
 
+  await check('the task form sets Started and Finished on a status change, as a move does (shared core rule)', async () => {
+    const proj = await fresh();
+    const today = localToday();
+    const submit = async () => { document.getElementById('newTaskForm').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); await settle(); await autoSave(); };
+    const block = (title) => proj.files['kanban.md'].split('### ').find((b) => b.includes(title)) || '';
+    openTaskModal(null, 'in-progress');
+    document.getElementById('taskTitle').value = 'Straight into progress';
+    await submit();
+    ok(block('Straight into progress').includes(`**Started**: ${today}`), 'created in progress: Started');
+    const id = tasks.find((t) => t.title === 'Straight into progress').id;
+    openTaskModal(tasks.find((t) => t.id === id));
+    document.getElementById('taskStatus').value = 'done';
+    await submit();
+    ok(block('Straight into progress').includes(`**Finished**: ${today}`), 'edited into done: Finished');
+    openTaskModal(tasks.find((t) => t.id === id));
+    document.getElementById('taskStatus').value = 'review';
+    await submit();
+    ok(!block('Straight into progress').includes('**Finished**'), 'edited out of done: Finished cleared');
+    openTaskModal(tasks.find((t) => t.id === id));
+    document.getElementById('taskStatus').value = 'done';
+    document.getElementById('taskCompleted').value = '2026-01-05';
+    await submit();
+    ok(block('Straight into progress').includes('**Finished**: 2026-01-05'), 'a date typed in the form wins');
+  });
+
   // ---- card order: the file order is the board order (Order keys were removed in 2.2) ----
   const columnIds = (colId) => [...document.querySelectorAll(`.kanban-column[data-column-id="${colId}"] .task-card`)].map((c) => c.dataset.taskId);
   const keyLines = (text) => (text.match(/^\*\*Order\*\*:/gm) || []).length;
