@@ -248,11 +248,8 @@
             if (label) label.textContent = t('board.recent');
             if (!menu) return;
             const closed = boardList.filter((b) => !b.open).sort(byRecent);
-            // "Clear recent" only when there is something to clear (it forgets closed boards; drafts are never listed here)
-            menu.innerHTML = closed.length
-                ? closed.map((b) => boardRowHtml(b, { when: true })).join('')
-                    + `<div class="menu-sep"></div><button type="button" class="menu-item bm-clear" onclick="clearRecentBoards()"><span class="mi-label">${escapeHtml(t('board.clearRecent'))}</span></button>`
-                : `<p class="bm-hint">${escapeHtml(t('board.recentEmpty'))}</p>`;
+            menu.innerHTML = (closed.length ? closed.map((b) => boardRowHtml(b, { when: true })).join('') : `<p class="bm-hint">${escapeHtml(t('board.recentEmpty'))}</p>`)
+                + `<div class="menu-sep"></div><button type="button" class="menu-item bm-clear" onclick="clearRecentBoards()"><span class="mi-label">${escapeHtml(t('board.clearRecent'))}</span></button>`;
         }
 
         // ☰ items that act on the open board.

@@ -801,21 +801,6 @@
     ok(shown('openUrlBtn') && document.querySelector('#welcomeScreen .welcome-alt button'), 'menu item and start-screen button');
   });
 
-  await check('Open recent offers "Clear recent" only when it lists a board', async () => {
-    const saved = boardList;
-    try {
-      boardList = saved.filter((b) => b.open);
-      renderRecentMenu();
-      const menu = document.getElementById('recentMenu');
-      ok(!menu.querySelector('.bm-clear'), 'no Clear recent on an empty list');
-      ok(menu.querySelector('.bm-hint'), 'the empty hint shows');
-      boardList = [...boardList, { id: 'check-closed', kind: 'web', name: 'example.com/board', title: 'Closed board', open: false, lastAccessed: Date.now() - 60000, href: 'https://example.com/board/kanban.md' }];
-      renderRecentMenu();
-      ok(menu.querySelector('.bm-clear'), 'Clear recent with a closed board listed');
-      ok(!menu.querySelector('.bm-hint'), 'no empty hint');
-    } finally { boardList = saved; renderRecentMenu(); }
-  });
-
   await check('a dropdown marks its selected option with a trailing check, and only that one', async () => {
     ddSetOptions('taskPriority', [{ value: '', label: 'None' }, { value: 'High', label: 'High' }, { value: 'Low', label: 'Low' }]);
     ddSetValue('taskPriority', 'High', true);
