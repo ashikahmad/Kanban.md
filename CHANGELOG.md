@@ -2,9 +2,12 @@
 
 ## Unreleased
 
-### Fixed: empty date fields look empty
+### Fixed: task form polish
 
 - In the task form, a date field with no date shows its dd/mm/yyyy hint in the faint placeholder color, like the other fields' hints, instead of in full text color. A field with a date keeps the normal color.
+- The date fields' calendar icon is drawn in the same muted style as the dropdown chevrons and lines up with them, so it no longer sits with extra space on its right.
+- **Blocked by** shows the same chevron as the other dropdowns, in the same spot, instead of the browser's small black triangle.
+- The fourth date field no longer pokes out of the form's right edge when the form is narrow.
 
 ### Changed: filtering and search ease the board into place
 

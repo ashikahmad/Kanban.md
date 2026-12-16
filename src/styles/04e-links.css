@@ -21,6 +21,10 @@
         .detail-back-meta { color: var(--c-muted); font-size: var(--fs-xs); font-family: var(--mono); }
         .link-warn { margin-top: var(--s-1); font-size: var(--fs-sm); color: var(--c-warn); }
         #taskBlockedByField .chips { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-2); margin-bottom: var(--s-2); }
+        /* "Blocked by" picks from a list, so it carries the same chevron as the other dropdowns, in the same spot,
+           in place of the browser's datalist triangle (clicking the field or pressing Down still opens the list) */
+        #taskBlockedBy { padding-right: 32px; background: var(--c-input) var(--chev) no-repeat right 12px center / 12px; }
+        #taskBlockedBy::-webkit-calendar-picker-indicator, #taskBlockedBy::-webkit-list-button { display: none !important; }
         #taskBlockedByField .chips:empty { display: none; }
         .chip { display: inline-flex; align-items: center; gap: var(--s-1); padding: 1px var(--s-1) 1px var(--s-2); border: 1px solid var(--c-border-strong); border-radius: var(--r-sm); background: transparent; color: var(--c-text); font-size: var(--fs-sm); max-width: 100%; }
         .chip button { border: 0; background: none; color: var(--c-faint); cursor: pointer; font-size: var(--fs-md); line-height: 1; padding: 0 var(--s-1); }

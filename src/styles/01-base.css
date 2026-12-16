@@ -69,6 +69,12 @@
         /* An empty date field shows the browser's dd/mm/yyyy mask: give it the placeholder color.
            .is-empty is kept in step with the value by syncDateEmpty() (07-columns-form.js). */
         input[type="date"].is-empty:not(:focus) { color: var(--c-faint); }
+        /* The calendar button is drawn like the select chevron: muted, same stroke, and a fixed 16px box with no
+           browser padding, so its right edge lines up with the chevrons above and mirrors the text inset on the left */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            width: 16px; height: 16px; padding: 0; margin: 0 0 0 var(--s-2);
+            background: var(--cal) no-repeat center / 16px; cursor: pointer;
+        }
         input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c-accent); box-shadow: 0 0 0 3px var(--c-accent-soft); }
         label { font-size: var(--fs-sm); font-weight: 500; color: var(--c-muted); }
         small { font-size: var(--fs-xs); color: var(--c-faint); }
