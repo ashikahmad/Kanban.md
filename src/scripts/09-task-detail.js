@@ -185,12 +185,20 @@
             const category = document.getElementById('taskCategory').value.trim();
             const assignee = document.getElementById('taskAssignee').value.trim();
             const created = document.getElementById('taskCreated').value;
-            const started = document.getElementById('taskStarted').value;
+            let started = document.getElementById('taskStarted').value;
             const due = document.getElementById('taskDue').value;
-            const completed = document.getElementById('taskCompleted').value;
+            let completed = document.getElementById('taskCompleted').value;
             const tagsInput = document.getElementById('taskTags').value.trim();
             const description = document.getElementById('taskDescription').value.trim();
             const notes = document.getElementById('taskNotes').value.trim();
+
+            // A status change gets the dates a move gets, from the same core rule (datesForStatusChange): into
+            // in progress fills an empty Started, into done an empty Finished, and leaving done clears Finished
+            // unless the Finished field was edited here. Dates typed in the form win.
+            const editing = isEditMode ? tasks.find(t => t.id === document.getElementById('taskEditId').value) : null;
+            const autoDates = datesForStatusChange(config, { status: editing ? editing.status : null, started, completed }, status, localToday());
+            if (autoDates.started !== undefined) started = autoDates.started;
+            if (autoDates.completed !== undefined && (autoDates.completed || completed === (editing ? editing.completed : ''))) completed = autoDates.completed;
 
             // Parse tags and assignees
             const tags = tagsInput ? tagsInput.split(/\s+/).filter(t => t.startsWith('#') || t).map(t => t.startsWith('#') ? t : '#' + t) : [];
@@ -232,7 +240,7 @@
                     assignees,
                     tags,
                     blockedBy: [...formBlockedBy],
-                    created: created || new Date().toISOString().split('T')[0],
+                    created: created || localToday(),
                     started: started || '',
                     due,
                     completed: completed || '',

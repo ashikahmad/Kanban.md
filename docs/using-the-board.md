@@ -8,7 +8,8 @@ A tour of what the app does, in the order you will meet it.
 ## The board
 
 - **Columns** are yours to define: the default is To Do, In Progress, Review and Done. Change them from the burger menu → **Columns**.
-- **Drag and drop** moves a card between columns. On touch screens, drag works too, and each column has its own **+** button.
+- **Drag and drop** moves a card between columns or within one. While you drag, the target column is tinted and a card-sized slot opens where the card will land, so what you see is what the file gets. On touch screens (long-press, then drag) the card stays in place, dimmed, while the slot shows where it goes. Each column also has its own **+** button. A card that just moved glows briefly.
+- **Started and Finished fill themselves.** Moving a card into the in-progress column sets its Started date, into the done column its Finished date, and moving it out of done clears Finished. The same happens when you change the column in the task form (a date you type there wins), and when an agent moves the task. Dates already there are kept.
 - **One scroller:** scroll anywhere and every column moves together. Column titles stay put.
 - **Layout:** columns are at least 280px wide, share any extra space (up to 460px each), and the board scrolls sideways when they do not fit.
 - **Counters** next to each title show how many tasks a column holds.
@@ -46,6 +47,7 @@ Every change is saved the moment you make it. There is no Save button.
 - **Values within one filter are alternatives (OR).** Ticking `feature` and `bug` shows cards that have either.
 - **Different filters combine (AND).** `feature or bug` **and** `Frontend or Backend`.
 - Search and filters also combine: a card must match both.
+- Cards that stay slide to their new spots as you type or change a filter, and the rest fade out, so the board does not jump. With the system's reduce-motion setting on, it changes at once.
 - Active values show as chips under the toolbar. Remove one with ✕, or use **Clear all**.
 - When the header has no room for them beside the search field, the four buttons collapse into one **Filters** button with a badge.
 - Values from archived tasks stay available in the filters and autocomplete.
@@ -68,8 +70,9 @@ Archiving moves a task from `kanban.md` into `archive.md`. It is always a manual
 
 - **A board's name is its `# title`**, the first line of `kanban.md`. Every browser, agent and git sees the same name. A board with no title (or the generator's `# Kanban Board`) shows as *Untitled*, with its folder under the name so several untitled boards can be told apart. Burger menu → **Rename board** rewrites that line and nothing else. A name you gave a project in an older version is written into its `# title` once, the first time you open it.
 - **Open boards.** The dropdown in the top bar lists the boards you have open (drafts, folders and web boards), newest first, each with its type, where it lives, and a × to close it. Its footer starts a **New draft board**, opens a folder, or opens a board from a web address. Open boards come back after a reload, and the board you used last reopens. Closing the last open board starts a fresh draft.
-- **☰ › Open recent** lists the boards you closed, newest first, with when you last opened them. A lock beside a folder means Chrome or Edge wants a new OK before the app may edit it again: picking it asks first, and **Open read-only** shows it without that permission (the status bar then has **Allow edit**). A folder with a "!" is one Firefox or Safari cannot remember between visits: pick it again to open it. **Clear recent** forgets closed folders and web boards, never drafts, since those only live in this browser.
-- **Remove from list** (burger menu) forgets a folder or web board; its files stay where they are.
+- **☰ › Open recent** (it opens on hover, like a native menu) lists the boards you closed, newest first, with when you last opened them. A lock beside a folder means Chrome or Edge wants a new OK before the app may edit it again: picking it asks first, and **Open read-only** shows it without that permission (the status bar then has **Allow edit**). A folder with a "!" is one Firefox or Safari cannot remember between visits: pick it again to open it. **Clear recent** forgets closed folders and web boards, never drafts, since those only live in this browser.
+- **Close board** (burger menu) does the same as the × in the dropdown: the board moves to Open recent.
+- The **trash icon** beside an Open recent entry forgets a folder or web board; its files stay where they are. On a draft it deletes the draft, after asking, since a draft only lives in this browser.
 
 The bottom of the burger menu links to the Kanban.md website and to its source on GitHub.
 
@@ -91,7 +94,7 @@ Because edits are written as minimal patches, changing one card touches only tha
 
 ## Viewing a board from the web
 
-Add `?board=` and the address of a `kanban.md` to the app's address to open that board read-only. This project's own board, for example: [`app/?board=../board/kanban.md`](https://ashikahmad.github.io/Kanban.md/app/?board=../board/kanban.md). You can also pick **Open from a web address…** in the burger menu (or the link under **Get Started**) and paste the address: a `kanban.md` file, its folder, or a GitHub link to it.
+Add `?board=` and the address of a `kanban.md` to the app's address to open that board read-only. This project's own board, for example: [`app/?board=../board/kanban.md`](https://ashikahmad.github.io/Kanban.md/app/?board=../board/kanban.md). You can also pick **Open from a web address…** in the burger menu or the board dropdown and paste the address into its dialog: a `kanban.md` file, its folder, or a GitHub link to it.
 
 - **Read-only.** You can browse, search, filter, open the archive and share a task. Nothing can be added, moved, edited or archived, and nothing is saved. The status bar at the bottom shows *Read-only*, the address the board comes from and when it was read; the burger menu's folder item switches to a project folder on your device, to edit a board of your own.
 - **The address** can be relative to the app (`../board/kanban.md`), a folder (`../board/` means the `kanban.md` in it), or a full `https://` address. A link to a file's page on github.com is turned into the raw file. `archive.md`, and the backlog file if the board names one, are read from the same folder when they exist.
@@ -123,7 +126,7 @@ Add `?board=` and the address of a `kanban.md` to the app's address to open that
 
 ## The top bar
 
-- **☰ Burger menu** (left): New draft board, Open folder, Open from a web address, Open recent, Save as (drafts), Archives, Columns, Rename board, Delete draft board or Remove from list, Language, a link to the Kanban.md website, and the optional features above.
+- **☰ Burger menu** (left): New draft board, Open folder, Open from a web address, Open recent, Save as (drafts), Archives, Columns, Rename board, Close board, Language, a link to the Kanban.md website, and the optional features above.
 - **Board switcher** (the open boards), **search** and **filters**.
 - **+ Task** creates a task.
 - **◐ Theme** (right).

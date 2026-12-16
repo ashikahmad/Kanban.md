@@ -21,6 +21,9 @@ a.status-label:hover { color: var(--c-text); }
 @media (prefers-reduced-motion: reduce) { .status-refresh.is-busy .ic { animation: none; } }
 .status-bar .btn-sm { height: 22px; }
 .status-chip { gap: var(--s-2); }
+/* What the footer offers to do (Save as, Allow edit) reads as an action, not as more of its label */
+.status-chip.status-action { color: var(--c-accent); font-weight: 500; }
+.status-chip.status-action:hover { color: var(--c-accent); background: var(--c-accent-soft); }
 .status-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c-ok); }
 .status-dot--stopped { background: var(--c-danger); }
 .status-dot--expired { background: var(--c-warn); }

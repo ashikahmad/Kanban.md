@@ -6,9 +6,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone"],
   "background_color": "#F5F7FA",
-  "theme_color": "#2F5BEA",
+  "theme_color": "#F4F6F9",
   "categories": ["productivity", "developer tools"],
   "icons": [
     { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },

@@ -86,8 +86,15 @@
             kbCardId = id;
             // Relocates the task's block: the file order is the board order.
             const moved = await moveTask(id, status, before);
-            kbFocusCard(kbCardEl(id));
-            if (moved) { showNotification(t('notif.taskMoved'), 'success'); flashMovedCard(id); } // the same glow as a drop (08-board.js)
+            const el = kbCardEl(id);
+            kbFocusCard(el);
+            if (moved) { // say where it went, so a screen reader hears the move (the notification is a live region)
+                const list = el ? [...el.closest('.task-list').querySelectorAll('.task-card')] : [];
+                const col = config.columns.find((c) => c.id === status);
+                const column = col ? splitColumnIcon(col.name).words || col.name : status;
+                showNotification(el ? t('notif.taskMovedTo', { id, column, pos: list.indexOf(el) + 1, count: list.length }) : t('notif.taskMoved'), 'success');
+                flashMovedCard(id); // the same glow as a drop (08-board.js)
+            }
         }
 
         const KB_DIRS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', k: 'up', j: 'down', h: 'left', l: 'right' };
@@ -169,7 +176,7 @@
         function taskFormChanged() { return taskFormState() !== taskFormSnapshot; }
 
         // Closing the form (Esc, the ×, Cancel): at once when nothing changed, else ask "Discard changes?" first.
-        // In that dialog Cancel has focus, so Enter keeps the form; Discard is a Tab away (or D); Esc closes the dialog.
+        // In that dialog Keep editing has focus, so Enter keeps the form; Discard is a Tab away (or D); Esc closes the dialog.
         let discardReturnFocus = null;
         function requestCloseTaskForm() {
             if (!taskFormChanged()) { closeTaskModal(); return; }
@@ -177,7 +184,8 @@
             document.getElementById('discardTitle').textContent = t('discard.title');
             document.getElementById('discardText').textContent = t('discard.text');
             document.getElementById('discardYes').textContent = t('discard.discard');
-            document.getElementById('discardNo').textContent = t('taskForm.cancel');
+            document.getElementById('discardNo').textContent = t('discard.keep');
+            document.getElementById('discardHint').textContent = t('discard.hint');
             document.getElementById('discardModal').classList.add('active');
             document.getElementById('discardNo').focus();
         }
@@ -205,7 +213,7 @@
         document.addEventListener('mousedown', (e) => { if (e.target.id === 'discardModal') closeDiscardDialog(); });
 
         // ----- The shortcuts dialog (?) -----
-        function kbKeys(...keys) { return keys.map(k => `<kbd>${escapeHtml(k)}</kbd>`).join(' '); }
+        function kbKeys(...keys) { return `<span class="kb-group">${keys.map(k => `<kbd>${escapeHtml(k)}</kbd>`).join(' ')}</span>`; } // a group never breaks across lines
         function openShortcutsDialog() {
             closeMenus();
             const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';

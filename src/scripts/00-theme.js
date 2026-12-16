@@ -35,15 +35,26 @@
                 if (mode === 'auto') localStorage.removeItem('theme');
                 else localStorage.setItem('theme', mode);
             } catch (e) { /* storage unavailable: keep the choice for this session only */ }
-            document.documentElement.setAttribute('data-theme', resolveTheme());
+            applyTheme();
             updateThemeUi();
             if (typeof closeMenus === 'function') closeMenus();
         }
 
         themeQuery.addEventListener('change', () => {
-            if (themeMode === 'auto') { document.documentElement.setAttribute('data-theme', resolveTheme()); }
+            if (themeMode === 'auto') applyTheme();
         });
-        document.documentElement.setAttribute('data-theme', resolveTheme());
+
+        // The browser's own chrome (an installed app's title bar, a phone's status bar) takes the header's colour,
+        // so the window and the page read as one surface in either theme.
+        const THEME_CHROME = { light: '#F4F6F9', dark: '#14171C' }; // --c-column (00-variables.css)
+        function applyTheme() {
+            const theme = resolveTheme();
+            document.documentElement.setAttribute('data-theme', theme);
+            let meta = document.querySelector('meta[name="theme-color"]');
+            if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta); }
+            meta.content = THEME_CHROME[theme];
+        }
+        applyTheme();
 
         // Button labels: flexbox centers a label's line box, and with most system fonts that leaves the capitals 1-2px
         // above the middle. Measure once where the capitals really land in a button (baseline from the layout, cap

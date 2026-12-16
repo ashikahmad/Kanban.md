@@ -13,6 +13,7 @@ import { CURRENT_VERSION } from './migrate.js';
 import { normalizeHousekeeping, formatHousekeepingSpec, resolveHousekeeping } from './housekeeping-spec.js';
 import { resolveBacklogFile, formatBacklogFileSpec, isValidStoreFileName, BACKLOG_DEFAULT_FILE } from './backlog-spec.js';
 import * as P from './patch.js';
+import { localToday } from './dates.js';
 
 export const DEFAULT_ARCHIVE_STRINGS = { title: '# Task Archive', desc: '> Archived tasks', section: '## ✅ Archives' };
 export const DEFAULT_BACKLOG_STRINGS = { title: '# Backlog', desc: '> Parked tasks, kept out of the board file. A task is here exactly while its status is the backlog column.', section: '## 📥 Backlog' };
@@ -21,7 +22,8 @@ export const OP_TYPES = ['createTask', 'updateTask', 'moveTask', 'sortTasks', 'a
 const CONFIG_LISTS = ['categories', 'users', 'priorities', 'tags'];
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
-const todayISO = () => new Date().toISOString().slice(0, 10);
+// The user's own calendar day, as the page and the read tools use (a UTC date was a day behind or ahead near midnight).
+const todayISO = localToday;
 // Same cleaning the page applies to priority entries ("🔴 Critical" -> "Critical").
 export const cleanPriority = (p) => p.replace(/[^\w\s]+/, '').trim();
 
@@ -310,11 +312,15 @@ function maxId(ctx) {
 }
 
 
-// Moving a task sets its dates, like the page's "Started" and "Finished" fields would be filled by hand: into the
-// in-progress column sets Started when empty, into the done column sets Finished when empty, and leaving the done
-// column clears Finished. Columns are found by role (the housekeeping done column, a column named like "in progress").
+// A status change sets the task's dates, like the page's "Started" and "Finished" fields would be filled by hand:
+// into the in-progress column sets Started when empty, into the done column sets Finished when empty, and leaving
+// the done column clears Finished. Columns are found by role (the housekeeping done column, a column named like
+// "in progress"). moveTask always applies it. createTask and updateTask apply it when the op asks with
+// autoDates: true (the CLI and MCP do); without it they write exactly what they are given, which keeps a page edit
+// (a diff of the page's state) reading back exactly as the page holds it. The page's task form calls this same
+// function before it saves, so a status change writes the same dates from every path.
 const PROGRESS_NAME = /^(in[-_ ]?progress|doing|wip|started|active)$/i;
-function datesForMove(config, task, status, today) {
+export function datesForStatusChange(config, task, status, today) {
     if (task.status === status) return {};
     const cols = config.columns || [];
     const plain = (s) => s.replace(/[^\w\s-]/g, '').trim();
@@ -327,6 +333,11 @@ function datesForMove(config, task, status, today) {
     return out;
 }
 
+// Add the rule's dates to a create or update, except the ones it sets itself.
+function fillDates(fields, dates) {
+    for (const [k, v] of Object.entries(dates)) if (fields[k] === undefined) fields[k] = v;
+}
+
 function setDates(ctx, found, task, dates) {
     for (const [k, v] of Object.entries(dates)) { task[k] = v; P.setField(ctx.board, locate(ctx, found), k, v); }
 }
@@ -335,6 +346,7 @@ const OPS = {
     createTask(ctx, op, env) {
         const f = normalizeFields(op.task || fail('missing_field', 'createTask needs a "task" object'), ctx.state.config, { partial: false });
         if (f.blockedBy) checkBlockers(ctx, f.blockedBy, null);
+        if (op.autoDates && f.status) fillDates(f, datesForStatusChange(ctx.state.config, { status: null }, f.status, env.today()));
         const task = {
             id: '', title: f.title, status: f.status || ctx.state.config.columns[0].id,
             priority: f.priority || '', category: f.category || '', assignees: f.assignees || [], tags: f.tags || [], blockedBy: f.blockedBy || [],
@@ -352,10 +364,11 @@ const OPS = {
         return { id: task.id, kind: 'board' };
     },
 
-    updateTask(ctx, op) {
+    updateTask(ctx, op, env) {
         const found = findTask(ctx, op.id);
         checkEtag(ctx, found, op);
         const patch = normalizeFields(op.set || fail('missing_field', 'updateTask needs a "set" object'), ctx.state.config, { partial: true });
+        if (op.autoDates && patch.status !== undefined) fillDates(patch, datesForStatusChange(ctx.state.config, found.task, patch.status, env.today()));
         if (patch.blockedBy) checkBlockers(ctx, patch.blockedBy, found.task.id, found.task.blockedBy || []);
         const before = clone(found.task);
         if (patch.notes !== undefined) patch.notes = patch.notes.replace(/\n/g, found.doc.eol);
@@ -372,7 +385,7 @@ const OPS = {
         const status = op.status === undefined ? found.task.status : normalizeFields({ status: op.status }, config, { partial: true }).status;
         if (op.before && op.atEnd) fail('invalid_field', 'give either before or atEnd, not both');
         const bc = resolveBacklogFile(config);
-        const dates = datesForMove(config, found.task, status, env.today());
+        const dates = datesForStatusChange(config, found.task, status, env.today());
         const setStatus = () => { const before = clone(found.task); found.task.status = status; Object.assign(found.task, dates); patchFields(ctx, found, before, found.task); };
         if (found.kind === 'backlog') {
             if (status === bc.column) return { id: found.task.id, kind: 'backlog' }; // already in the backlog (no positions there)

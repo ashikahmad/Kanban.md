@@ -18,12 +18,12 @@ Kanban.md transforme deux fichiers Markdown, `kanban.md` et `archive.md`, en un 
 ## Ce que vous obtenez
 
 - **Vos tâches, sous forme de fichiers.** Du Markdown pur, qui fonctionne dans n'importe quel éditeur et s'affiche correctement dans n'importe quel lecteur Markdown, y compris GitHub.
-- **Compatible avec git.** Les modifications sont de petits correctifs ligne par ligne : déplacer une carte modifie une seule ligne, et les diffs restent lisibles.
-- **Un vrai tableau.** Colonnes par glisser-déposer que vous définissez, sous-tâches avec barres de progression, priorités, étiquettes, catégories, assignations, échéances, recherche, filtres, archives, plusieurs projets, thèmes clair et sombre, et quatre langues d'interface.
+- **Compatible avec git.** Les modifications sont de petits correctifs ligne par ligne : déplacer une carte vers une autre colonne modifie une seule ligne, et les diffs restent lisibles. Le fichier se lit dans le même ordre que le tableau.
+- **Un vrai tableau.** Colonnes par glisser-déposer que vous définissez, sous-tâches avec barres de progression, priorités, étiquettes, catégories, assignations, échéances, recherche, filtres, archives, plusieurs projets, thèmes clair et sombre, quatre langues d'interface, et des raccourcis clavier pour tout (**N** pour une nouvelle tâche, **?** pour la liste).
 - **Humains et IA en même temps.** Une CLI et un serveur MCP permettent aux agents de lire et de modifier le tableau en toute sécurité pendant que vous l'utilisez dans le navigateur. Les changements apparaissent des deux côtés en quelques secondes, et les modifications simultanées sont fusionnées, jamais écrasées.
 - **Économe pour l'IA.** Un agent lit quelques centaines de jetons au lieu du tableau entier. La question « que contient cette colonne ? » sur un tableau de 100 tâches coûte environ 1 000 jetons au lieu d'environ 20 000.
-- **Privé par construction.** Rien ne quitte votre machine. Pas de télémétrie, pas de CDN, fonctionne hors ligne.
-- **Évolue en douceur.** Rappels de rangement, fichier de backlog séparé facultatif et ordre manuel des cartes facultatif gardent les gros tableaux rapides.
+- **Privé par construction.** Rien ne quitte votre machine. Pas de télémétrie, pas de CDN, fonctionne hors ligne, et l'application hébergée s'installe comme une application.
+- **Évolue en douceur.** Rappels de rangement et fichier de backlog séparé facultatif gardent les gros tableaux rapides.
 - **Partageable.** Copiez une tâche en texte brut ou en bloc Markdown qu'un autre tableau peut importer.
 
 ## Là où il brille
@@ -37,14 +37,14 @@ Kanban.md transforme deux fichiers Markdown, `kanban.md` et `archive.md`, en un 
 
 - **Pas un service hébergé.** Pas de comptes, de permissions, de notifications ni de co-édition en direct. Les équipes partagent un tableau via git ou un dossier synchronisé.
 - **Pas un serveur ni une API.** Les agents utilisent la CLI et le serveur MCP ; il n'y a pas d'API HTTP.
-- **La modification demande un navigateur Chromium.** Ouvrir et modifier un dossier nécessite un navigateur de bureau basé sur Chromium (Chrome, Edge, Opera, Brave). Dans Firefox et Safari, vous pouvez ouvrir un dossier en lecture seule, afficher un tableau publié sur le web, ou modifier le vrai dossier en lançant `kanbanmd serve` dedans (Node requis).
+- **Modifier un dossier demande un navigateur Chromium.** Les tableaux brouillons fonctionnent dans tous les navigateurs, mais ouvrir et modifier un dossier nécessite un navigateur de bureau basé sur Chromium (Chrome, Edge, Opera, Brave). Dans Firefox et Safari, vous pouvez ouvrir un dossier en lecture seule, afficher un tableau publié sur le web, ou modifier le vrai dossier en lançant `kanbanmd serve` dedans (Node requis).
 - **Pas un outil de reporting.** Pas encore de graphiques ni de suivi du temps.
 
 ## Installation et premier lancement
 
-1. Téléchargez [`kanbanmd.html`](kanbanmd.html).
-2. Ouvrez-le dans Chrome, Edge, Opera ou Brave.
-3. Choisissez un dossier, idéalement un dossier `board/` dans votre projet. S'il est vide, l'application crée `kanban.md` et `archive.md` pour vous.
+1. [Ouvrez l'application](https://ashikahmad.github.io/Kanban.md/app/), ou téléchargez [`kanbanmd.html`](kanbanmd.html) et ouvrez-le dans votre navigateur.
+2. Commencez sur le tableau brouillon qu'elle ouvre (gardé dans votre navigateur), ou choisissez un dossier via ☰ › **Ouvrir un dossier…** dans Chrome, Edge, Opera ou Brave, idéalement un dossier `board/` dans votre projet. S'il est vide, l'application crée `kanban.md` et `archive.md` pour vous.
+3. Appuyez sur **N** pour ajouter une tâche, ou sur **?** pour les raccourcis clavier. Un brouillon peut être enregistré plus tard dans un dossier avec **Enregistrer sous…**.
 
 Envie de jeter un œil d'abord ? Choisissez un dossier de [`docs/examples`](docs/examples) : un tableau d'exemple avec des tâches fictives.
 

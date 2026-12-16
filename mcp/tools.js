@@ -84,9 +84,9 @@ TOOLS.push(
         description: 'Create a task (no id: appended last, id assigned) or change one (id: only the fields you pass; subtasks and notes replace, so prefer subtask and add_note). Returns id and the new etag.',
         inputSchema: { type: 'object', properties: { id, ...fieldProps, ifMatch, dryRun } },
         write: (a) => {
-            if (a.id) return [{ type: 'updateTask', id: a.id, set: pick(a, FIELD_KEYS), ifMatch: a.ifMatch }];
+            if (a.id) return [{ type: 'updateTask', id: a.id, set: pick(a, FIELD_KEYS), ifMatch: a.ifMatch, autoDates: true }];
             if (!a.title) throw new BoardError('missing_field', 'A new task needs a title (or pass id to change one)');
-            return [{ type: 'createTask', task: pick(a, FIELD_KEYS) }];
+            return [{ type: 'createTask', task: pick(a, FIELD_KEYS), autoDates: true }];
         },
     },
     {

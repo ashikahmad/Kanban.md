@@ -16,11 +16,11 @@ Kanban.md turns two Markdown files, `kanban.md` and `archive.md`, into an intera
 ## What you get
 
 - **Your tasks, as files.** Plain Markdown that works in any editor and displays properly in any Markdown viewer, including GitHub.
-- **Fits in git.** Edits are small line-level patches, so moving a card changes one line and diffs stay readable.
-- **A real board.** Drag-and-drop columns you define, subtasks with progress bars, priorities, tags, categories, assignees, due dates, search, filters, an archive, several projects, light and dark themes, and four interface languages.
+- **Fits in git.** Edits are small line-level patches, so moving a card to another column changes one line and diffs stay readable. The file reads in the same order as the board.
+- **A real board.** Drag-and-drop columns you define, subtasks with progress bars, priorities, tags, categories, assignees, due dates, search, filters, an archive, several projects, light and dark themes, four interface languages, and keyboard shortcuts for everything (**N** for a new task, **?** for the list).
 - **Humans and AI at the same time.** A CLI and an MCP server let agents read and change the board safely while you use the browser. Changes show up on both sides within a couple of seconds, and concurrent edits are merged, not overwritten.
 - **Cheap for AI.** An agent reads a few hundred tokens instead of the whole board. A "what is in this column?" question on a 100-task board costs about 1,000 tokens instead of about 20,000.
-- **Private by construction.** Nothing leaves your machine. No telemetry, no CDN, works offline.
+- **Private by construction.** Nothing leaves your machine. No telemetry, no CDN, works offline, and the hosted app installs as an app.
 - **Scales up gently.** Housekeeping nudges and an optional separate backlog file keep big boards fast.
 - **Shareable.** Copy a task as plain text or as a Markdown block another board can import.
 
@@ -35,14 +35,14 @@ Kanban.md turns two Markdown files, `kanban.md` and `archive.md`, into an intera
 
 - **Not a hosted service.** No accounts, permissions, notifications or live co-editing. Teams share a board through git or a synced folder.
 - **Not a server or an API.** Agents use the CLI and the MCP server; there is no HTTP API.
-- **Editing needs a Chromium browser.** Opening and editing a folder needs a Chromium-based desktop browser (Chrome, Edge, Opera, Brave). In Firefox and Safari you can open a folder read-only, [view a board from the web](docs/using-the-board.md#viewing-a-board-from-the-web), or edit the real folder by running `kanbanmd serve` in it (needs Node; see [Firefox and Safari](docs/getting-started.md#firefox-and-safari)).
+- **Editing a folder needs a Chromium browser.** Draft boards work in any browser, but opening and editing a folder needs a Chromium-based desktop browser (Chrome, Edge, Opera, Brave). In Firefox and Safari you can open a folder read-only, [view a board from the web](docs/using-the-board.md#viewing-a-board-from-the-web), or edit the real folder by running `kanbanmd serve` in it (needs Node; see [Firefox and Safari](docs/getting-started.md#firefox-and-safari)).
 - **Not a reporting tool.** There are no charts or time tracking yet.
 
 ## Install and first run
 
-1. Download [`kanbanmd.html`](kanbanmd.html).
-2. Open it in Chrome, Edge, Opera or Brave.
-3. Pick a folder, ideally a `board/` folder in your project. If it is empty, the app creates `kanban.md` and `archive.md` for you.
+1. [Open the app](https://ashikahmad.github.io/Kanban.md/app/), or download [`kanbanmd.html`](kanbanmd.html) and open it in your browser.
+2. Start on the draft board it opens with (kept in your browser), or pick a folder from ☰ › **Open folder…** in Chrome, Edge, Opera or Brave, ideally a `board/` folder in your project. If it is empty, the app creates `kanban.md` and `archive.md` for you.
+3. Press **N** to add a task, or **?** for the keyboard shortcuts. A draft can be saved to a folder later with **Save as…**.
 
 Want to look around first? Pick a folder from [`docs/examples`](docs/examples) for a sample board with dummy tasks.
 

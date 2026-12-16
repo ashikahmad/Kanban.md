@@ -16,7 +16,7 @@ writeFileSync(`${OUT}/index.html`, readFileSync('site-src/index.html', 'utf8').r
 // The app, installable as a PWA: a manifest, icons and an offline service worker (site-src/app, site-src/icons).
 // Only the hosted copy gets them; kanbanmd.html itself stays one plain file that also works from disk and from `kanbanmd serve`.
 const app = readFileSync('kanbanmd.html', 'utf8');
-const pwaHead = '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2F5BEA">'
+const pwaHead = '<link rel="manifest" href="manifest.webmanifest">' // theme-color: set by the page to match its header
   + '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Kanban.md">';
 const pwaBody = "<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn('No offline copy:',e)))</script>";
 if (!app.includes('</head>') || !app.includes('</body>')) throw new Error('build:site: kanbanmd.html has no </head> or </body>');
