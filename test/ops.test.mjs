@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { applyOp } from '../core/ops.js';
+import { applyOp, datesForStatusChange } from '../core/ops.js';
 import { migrateBoardText, migrateArchiveText } from '../core/migrate.js';
 import { parseBoard, parseArchive, orderedTasks, hasSourceComment, generateBoard } from '../core/board.js';
 import { BoardError, diffStats, diffLines, splitLines } from '../core/text.js';
@@ -700,4 +700,38 @@ test('a move inside the same kind of column changes no dates', () => {
   const before = parseBoard(ws.board).tasks.find((t) => t.id === t0.id), after = parseBoard(a.board).tasks.find((t) => t.id === t0.id);
   assert.equal(after.started, before.started);
   assert.equal(after.completed, before.completed);
+});
+
+test('with autoDates, a status change through updateTask sets the same dates as a move; explicit dates win', () => {
+  const ws = demo();
+  const t0 = parseBoard(ws.board).tasks.find((t) => t.status === 'in-progress');
+  const a = apply(ws, { type: 'updateTask', id: t0.id, set: { status: 'done' }, autoDates: true });
+  assert.equal(parseBoard(a.board).tasks.find((t) => t.id === t0.id).completed, '2026-01-01');
+  const b = apply({ ...a }, { type: 'updateTask', id: t0.id, set: { status: 'review' }, autoDates: true });
+  assert.equal(parseBoard(b.board).tasks.find((t) => t.id === t0.id).completed, '');
+  const c = apply({ ...b }, { type: 'updateTask', id: t0.id, set: { status: 'done', completed: '2025-12-31' }, autoDates: true });
+  assert.equal(parseBoard(c.board).tasks.find((t) => t.id === t0.id).completed, '2025-12-31');
+});
+
+test('without autoDates, updateTask writes exactly what it is given (a page edit reads back as the page holds it)', () => {
+  const ws = demo();
+  const t0 = parseBoard(ws.board).tasks.find((t) => t.status === 'in-progress');
+  const a = apply(ws, { type: 'updateTask', id: t0.id, set: { status: 'done' } });
+  assert.equal(parseBoard(a.board).tasks.find((t) => t.id === t0.id).completed, t0.completed);
+});
+
+test('with autoDates, createTask straight into in-progress or done gets Started or Finished', () => {
+  const ws = demo();
+  const a = apply(ws, { type: 'createTask', task: { title: 'Straight in', status: 'in-progress' }, autoDates: true });
+  const ta = parseBoard(a.board).tasks.find((t) => t.title === 'Straight in');
+  assert.equal(ta.started, '2026-01-01');
+  const b = apply(ws, { type: 'createTask', task: { title: 'Already done', status: 'done' }, autoDates: true });
+  assert.equal(parseBoard(b.board).tasks.find((t) => t.title === 'Already done').completed, '2026-01-01');
+});
+
+test('the shared date rule is exported for the page', () => {
+  const cfg = parseBoard(demo().board).config;
+  assert.deepEqual(datesForStatusChange(cfg, { status: 'review', started: '', completed: '' }, 'in-progress', '2026-01-02'), { started: '2026-01-02' });
+  assert.deepEqual(datesForStatusChange(cfg, { status: 'done', started: 'x', completed: '2026-01-01' }, 'review', '2026-01-02'), { completed: '' });
+  assert.deepEqual(datesForStatusChange(cfg, { status: 'done' }, 'done', '2026-01-02'), {});
 });

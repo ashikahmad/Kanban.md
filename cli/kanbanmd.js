@@ -180,12 +180,12 @@ async function main() {
         const task = {};
         for (const f of TASK_FIELDS) if (flags[f] !== undefined) task[f] = flags[f];
         if (task.subtasks) task.subtasks = JSON.parse(task.subtasks);
-        op = { type: 'createTask', task };
+        op = { type: 'createTask', task, autoDates: true };
     } else if (cmd === 'update') {
         need(1, 'task id');
         const set = {};
         for (const f of TASK_FIELDS) if (flags[f] !== undefined) set[f] = f === 'subtasks' ? JSON.parse(flags[f]) : flags[f];
-        op = { type: 'updateTask', id: a[0], set, ifMatch: flags['if-match'] };
+        op = { type: 'updateTask', id: a[0], set, ifMatch: flags['if-match'], autoDates: true };
     } else if (cmd === 'move') {
         need(2, 'task id and status');
         op = { type: 'moveTask', id: a[0], status: a[1], before: flags.before, atEnd: flags['at-end'], ifMatch: flags['if-match'] };

@@ -1,6 +1,6 @@
 # Kanban.md Project Board
 
-<!-- Config: Last Task ID: 44 -->
+<!-- Config: Last Task ID: 45 -->
 <!-- Format: v3 -->
 <!-- Kanban.md board. Format, rules and tools (app, CLI, MCP): https://github.com/ashikahmad/Kanban.md -->
 
@@ -525,6 +525,7 @@ One contract for every agent (kanbanmd guide, also the MCP instructions and the 
 
 **Notes**:
 Result: core/guide.js holds the single contract text (kanbanmd guide, MCP server instructions, skill body; a test keeps the three equal). core/ops.js moveTask sets Started into in-progress and Finished into done, and clears Finished on leaving done (columns matched by role). io/board-dir.js finds board/, then the project folder, then docs/; CLI, mcp and serve use it. init creates board/kanban.md and writes a four-line block. Removed AI_WORKFLOW.md and the seven *.md.exemple files. Audit fixes: server version from package.json, --if-match in --help, get_board_stats description, token numbers. Tested: npm test (344 pass). Not done: the page's own drag and drop does not set Started/Finished yet.
+Follow-up: the page's drag and drop has set Started/Finished since PR #13 (moves go through core moveTask); the task form and CLI/MCP create/update follow the same rule since TASK-045.
 
 ### TASK-040 | Switch boards from the keyboard
 **Status**: ideas  
@@ -586,4 +587,18 @@ Filtering or searching no longer makes the board jump: cards that stay slide, ca
 
 **Notes**:
 Result: shipped in PR #17 (src/scripts/08c-board-motion.js, 06-filters.js). Page checks added. Docs: docs/using-the-board.md (Search and filters).
+
+### TASK-045 | Started and Finished dates from every path
+**Status**: done  
+**Priority**: Medium  
+**Category**: App  
+**Created**: 2026-12-16  
+**Started**: 2026-12-16  
+**Finished**: 2026-12-16  
+**Tags**: #app #cli #mcp  
+
+A status change sets Started and Finished by the same rule (core datesForStatusChange) from a drag, Shift+arrow, the task form, CLI update/create and MCP save_task/move_task. Docs: docs/using-the-board.md, docs/ai-agents.md.
+
+**Notes**:
+Result: drag, Shift+arrow and backlog sends already went through core moveTask since PR #13. The gaps were the task form, create into a column, and CLI/MCP update/create: the page form now calls datesForStatusChange before saving, and createTask/updateTask apply it when the op has autoDates (CLI and MCP set it; the page's diff ops stay exact). Ops also use the local calendar day instead of UTC. Tests: 4 in test/ops.test.mjs, 1 page check; npm test 337 pass, page checks 71 pass.
 

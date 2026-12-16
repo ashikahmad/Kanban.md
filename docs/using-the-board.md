@@ -9,6 +9,7 @@ A tour of what the app does, in the order you will meet it.
 
 - **Columns** are yours to define: the default is To Do, In Progress, Review and Done. Change them from the burger menu → **Columns**.
 - **Drag and drop** moves a card between columns or within one. While you drag, the target column is tinted and a card-sized slot opens where the card will land, so what you see is what the file gets. On touch screens (long-press, then drag) the card stays in place, dimmed, while the slot shows where it goes. Each column also has its own **+** button. A card that just moved glows briefly.
+- **Started and Finished fill themselves.** Moving a card into the in-progress column sets its Started date, into the done column its Finished date, and moving it out of done clears Finished. The same happens when you change the column in the task form (a date you type there wins), and when an agent moves the task. Dates already there are kept.
 - **One scroller:** scroll anywhere and every column moves together. Column titles stay put.
 - **Layout:** columns are at least 280px wide, share any extra space (up to 460px each), and the board scrolls sideways when they do not fit.
 - **Counters** next to each title show how many tasks a column holds.

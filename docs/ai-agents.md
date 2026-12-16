@@ -68,7 +68,7 @@ Using the app as an installed PWA? The setup is the same: the app never starts t
 | `get_config` | Valid columns, priorities, categories, users and tags |
 | `get_board_stats` | Counts by status, assignee and priority; overdue; due soon; housekeeping suggestions |
 | `get_changes_since` | Edits made through the tools since a timestamp |
-| `save_task` | Create (no `id`) or change (`id`) a task |
+| `save_task` | Create (no `id`) or change (`id`) a task. A status change, or a new task straight into in-progress or done, sets Started and Finished as a move does |
 | `move_task` | Change a task's column in place; `before` or `atEnd` also set the position. Into in-progress sets Started, into done sets Finished |
 | `subtask`, `add_note` | Add or tick a subtask; append to the notes |
 | `archive_tasks`, `restore_task`, `delete_task` | The archive lifecycle |
