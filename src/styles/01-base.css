@@ -17,6 +17,10 @@
         .btn {
             height: var(--control-h);
             padding: 0 var(--s-3);
+            /* Moves the label by --btn-nudge so capitals, not the font box, are centered (00-theme.js). Padding on one
+               side shifts flex-centered content by half of it, hence the 2. */
+            padding-top: max(0px, calc(var(--btn-nudge, 0) * 2em));
+            padding-bottom: max(0px, calc(var(--btn-nudge, 0) * -2em));
             border: 1px solid transparent;
             border-radius: var(--r-sm);
             font: inherit;

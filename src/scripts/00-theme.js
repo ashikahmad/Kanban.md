@@ -44,3 +44,28 @@
             if (themeMode === 'auto') { document.documentElement.setAttribute('data-theme', resolveTheme()); }
         });
         document.documentElement.setAttribute('data-theme', resolveTheme());
+
+        // Button labels: flexbox centers a label's line box, and with most system fonts that leaves the capitals 1-2px
+        // above the middle. Measure once where the capitals really land in a button (baseline from the layout, cap
+        // height from the font) and hand .btn the gap as --btn-nudge, in em, so labels look centered whatever font the
+        // system picks (01-base.css).
+        (function measureButtonNudge() {
+            try {
+                const btn = document.createElement('button');
+                btn.className = 'btn';
+                btn.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden';
+                btn.innerHTML = '<span>H<i style="display:inline-block;width:0;height:0;vertical-align:baseline"></i></span>'; // one flex item
+                document.body.appendChild(btn);
+                const cs = getComputedStyle(btn);
+                const size = parseFloat(cs.fontSize);
+                const ctx = document.createElement('canvas').getContext('2d');
+                ctx.font = cs.fontWeight + ' 100px ' + cs.fontFamily; // large, so the cap height isn't rounded to a pixel
+                const cap = ctx.measureText('H').actualBoundingBoxAscent * size / 100;
+                const box = btn.getBoundingClientRect();
+                const baseline = btn.querySelector('i').getBoundingClientRect().top;
+                btn.remove();
+                if (!cap || !size) return;
+                const nudge = ((box.top + box.height / 2) - (baseline - cap / 2)) / size; // > 0: capitals sit high
+                document.documentElement.style.setProperty('--btn-nudge', Math.max(-0.25, Math.min(0.25, nudge)).toFixed(3));
+            } catch (e) { /* keep plain flex centering */ }
+        })();
