@@ -83,3 +83,9 @@
         }
         .md-hint:hover .md-hint-tip, .md-hint-btn:focus-visible + .md-hint-tip, .md-hint.open .md-hint-tip { display: block; }
         .md-hint.dismissed .md-hint-tip { display: none; }
+
+        /* Note subsections: #### and ##### under the task's own ### (05-markdown.js) */
+        .md-h4, .md-h5 { margin: var(--s-4) 0 var(--s-1); font-weight: 600; line-height: 1.35; color: var(--c-text); }
+        .md-h4 { font-size: var(--fs-md); }
+        .md-h5 { font-size: var(--fs-sm); color: var(--c-muted); }
+        .md-h4:first-child, .md-h5:first-child { margin-top: 0; }
