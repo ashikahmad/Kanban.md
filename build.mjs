@@ -34,6 +34,7 @@ const PAGE_CORE_EXPORTS = [
   'taskToPlainText', 'taskToMarkdown',
   'indexTasks', 'blockersOf', 'blockedByThis', 'hasCycle', 'isFinished', 'parseTaskIds',
   'resolveBoardUrl', 'boardFileUrl', 'looksLikeBoard',
+  'datesForStatusChange', 'localToday',
 ];
 // Reachable as KanbanCore.<name> (for the test harness) but not bound as globals.
 const NAMESPACE_ONLY = ['diffStats'];
