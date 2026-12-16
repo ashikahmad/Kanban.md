@@ -3,13 +3,14 @@
         // render, then animate each card from its old spot to its new one. Cards that are new fade in; cards that left fade
         // out as a ghost copy, since their real element is already gone. Only cards in view are animated (the rest have
         // nobody watching), so a board with thousands of cards costs no more than one screenful. Reduced motion: no motion.
-        const BOARD_MOTION = { move: 240, enter: 200, leave: 140, enterDelay: 70, ease: 'cubic-bezier(0.2, 0, 0, 1)' };
+        // Short and quiet on purpose: this is a work tool, so motion only explains the change and never makes anyone wait.
+        const BOARD_MOTION = { move: 160, enter: 140, leave: 100, enterDelay: 40, row: 160, ease: 'cubic-bezier(0.2, 0, 0, 1)' };
+        const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
         function renderKanbanAnimated() {
             const board = document.getElementById('kanbanBoard');
             const view = document.getElementById('kanbanView');
-            const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (!board || !view || reduce || typeof Element.prototype.animate !== 'function') { renderKanban(); return; }
+                        if (!board || !view || reducedMotion() || typeof Element.prototype.animate !== 'function') { renderKanban(); return; }
 
             // A card counts as in view if any of it shows in the board's scroller (a little margin so edge cards move too).
             const vr = view.getBoundingClientRect();
@@ -43,7 +44,7 @@
                     el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: move, easing: ease });
                 } else if (inView(r)) {
                     // New in the result: grow in place once the leaving cards have mostly cleared.
-                    el.animate([{ opacity: 0, transform: 'scale(0.96)' }, { opacity: 1, transform: 'none' }],
+                    el.animate([{ opacity: 0, transform: 'scale(0.98)' }, { opacity: 1, transform: 'none' }],
                         { duration: enter, delay: anyLeft ? enterDelay : 0, easing: ease, fill: 'backwards' });
                 }
             });
@@ -64,7 +65,7 @@
                 ghost.style.height = `${was.rect.height}px`;
                 col.classList.add('has-leaving');
                 col.appendChild(ghost);
-                const a = ghost.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.96)' }],
+                const a = ghost.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.98)' }],
                     { duration: leave, easing: 'ease-in', fill: 'forwards' });
                 a.onfinish = () => { ghost.remove(); if (!col.querySelector('.task-card--leaving')) col.classList.remove('has-leaving'); };
             });
@@ -73,4 +74,33 @@
             if (before.size) board.querySelectorAll('.task-list > .empty-state').forEach((el) => {
                 el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: enter, delay: anyLeft ? leave : 0, easing: ease, fill: 'backwards' });
             });
+        }
+
+        // The row of active filter chips above the board. Its first chip opens the row and its last one closes it, which moves
+        // the whole board, so the row's height eases instead of snapping (the board rides along). A chip that is new fades in;
+        // when the row closes, the chips that were there stay, inert, while it folds away. update() replaces the row's content.
+        function animateFilterRow(row, update) {
+            if (!row || reducedMotion() || typeof row.animate !== 'function' || !row.offsetParent) { update(); return; }
+            row.getAnimations().forEach((a) => a.cancel());
+            row.querySelectorAll('.chip--leaving').forEach((el) => el.remove());
+            const from = row.getBoundingClientRect().height, cs0 = getComputedStyle(row), padFrom = [cs0.paddingTop, cs0.paddingBottom];
+            const had = new Set([...row.querySelectorAll('.chip[data-type]')].map((c) => `${c.dataset.type}\n${c.dataset.value}`));
+            const old = [...row.children].map((el) => el.cloneNode(true));
+            update();
+            const to = row.getBoundingClientRect().height, cs1 = getComputedStyle(row), padTo = [cs1.paddingTop, cs1.paddingBottom];
+            const { row: duration, enter, ease } = BOARD_MOTION;
+            if (had.size) row.querySelectorAll('.chip[data-type]').forEach((c) => {
+                if (!had.has(`${c.dataset.type}\n${c.dataset.value}`)) c.animate([{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, transform: 'none' }], { duration: enter, easing: ease });
+            });
+            if (Math.abs(from - to) < 1) return;
+            if (!row.children.length && old.length) {
+                // Closing: show the old chips while the row folds, then let it be empty again (so :empty styles apply).
+                old.forEach((el) => { el.classList.add('chip--leaving'); el.setAttribute('aria-hidden', 'true'); el.inert = true; row.appendChild(el); });
+            }
+            // The paddings ease too: the row is border-box, so a height under its padding would not show.
+            const a = row.animate([{ height: `${from}px`, paddingTop: padFrom[0], paddingBottom: padFrom[1], opacity: to > from ? 0 : 1 }, { height: `${to}px`, paddingTop: padTo[0], paddingBottom: padTo[1], opacity: to > from ? 1 : 0 }],
+                { duration, easing: ease });
+            row.style.overflow = 'hidden';
+            const done = () => { row.style.overflow = ''; row.querySelectorAll('.chip--leaving').forEach((el) => el.remove()); };
+            a.onfinish = done; a.oncancel = done;
         }

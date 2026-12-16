@@ -158,14 +158,15 @@
             const clearAll = activeFilters.length
                 ? `<button class="chip-clear" onclick="clearFilters()">${escapeHtml(t('filters.clearAll'))}</button>`
                 : '';
-            container.innerHTML = clearAll + activeFilters.map((f, idx) => {
+            const html = clearAll + activeFilters.map((f, idx) => {
                 // Priorities show their dot; users their full name from config
                 let label = escapeHtml(f.value);
                 if (f.type === 'priority') label = priorityHtml(f.value);
                 if (f.type === 'user') label = escapeHtml(getUserFullFormat(f.value));
 
-                return `<span class="chip" data-type="${f.type}">${label}<button onclick="removeFilter(${idx})" title="${t('tooltip.delete')}" aria-label="${t('tooltip.delete')}">&times;</button></span>`;
+                return `<span class="chip" data-type="${f.type}" data-value="${escapeHtml(f.value)}">${label}<button onclick="removeFilter(${idx})" title="${t('tooltip.delete')}" aria-label="${t('tooltip.delete')}">&times;</button></span>`;
             }).join('');
+            animateFilterRow(container, () => { container.innerHTML = html; }); // the row opens and closes smoothly (08c-board-motion.js)
 
             syncFilterUi();
         }

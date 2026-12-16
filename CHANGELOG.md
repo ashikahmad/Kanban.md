@@ -4,7 +4,9 @@
 
 ### Changed: filtering and search ease the board into place
 
-- Picking or clearing a filter, or typing in the search, no longer makes the board jump. Cards that stay slide to their new spots, cards that no longer match fade out where they were, and cards that come back fade in. It takes about a quarter of a second.
+- Picking or clearing a filter, or typing in the search, no longer makes the board jump. Cards that stay slide to their new spots, cards that no longer match fade out where they were, and cards that come back fade in. The motion is short and quiet (under a fifth of a second).
+- The row of filter chips opens and closes smoothly instead of pushing the columns down at once, and a new chip fades in.
+- The archive suggestion bar keeps a gap from the filter chips above it.
 - Only cards on screen are animated, so a board with thousands of cards stays fast. With the system's reduce-motion setting on, the board changes at once, as before.
 
 ### Added: a drop zone while dragging cards

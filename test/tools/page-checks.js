@@ -247,6 +247,8 @@
     clearFilters();
     await new Promise((r) => setTimeout(r, 400));
     eq(shown().sort(), all.sort(), 'clearing brings every card back');
+    const row = document.getElementById('activeFilters');
+    ok(row.children.length === 0 && !row.style.overflow && !row.getAnimations().length, 'the chip row folded away and is empty again');
     eq(proj.log, [], 'filtering writes nothing');
   });
 
