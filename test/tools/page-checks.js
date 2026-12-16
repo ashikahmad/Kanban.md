@@ -834,6 +834,18 @@
     ok(shown('openUrlBtn') && document.querySelector('#welcomeScreen .welcome-alt button'), 'menu item and start-screen button');
   });
 
+  await check('board rows with a × carry their highlight on the whole row, × included', async () => {
+    renderBoardMenu();
+    const row = document.querySelector('#boardMenu .bm-row');
+    ok(row, 'an open board row with a ×');
+    const clear = (el) => ['rgba(0, 0, 0, 0)', 'transparent'].includes(getComputedStyle(el).backgroundColor);
+    ok(clear(row.querySelector('.bm-item')), 'the item itself draws no background');
+    const cur = document.querySelector('#boardMenu .bm-row:has(.is-current)');
+    if (cur) ok(!clear(cur), 'the current board row is highlighted as a whole');
+    const r = row.getBoundingClientRect(), x = row.querySelector('.bm-close').getBoundingClientRect();
+    ok(x.left >= r.left && x.right <= r.right && x.top >= r.top && x.bottom <= r.bottom, 'the × sits inside the row');
+  });
+
   await check('a dropdown marks its selected option with a trailing check, and only that one', async () => {
     ddSetOptions('taskPriority', [{ value: '', label: 'None' }, { value: 'High', label: 'High' }, { value: 'Low', label: 'Low' }]);
     ddSetValue('taskPriority', 'High', true);

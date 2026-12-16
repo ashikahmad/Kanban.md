@@ -31,6 +31,7 @@
 - Button labels (Cancel, + Add, Create, the Tags / Category / User / Priority filters and the rest) sit on the button's vertical center. Most system fonts drew them a pixel or two high; the app now measures the font once at start and evens it out.
 - The fourth date field no longer pokes out of the form's right edge when the form is narrow.
 - In dropdowns (Column, Priority and the like), the selected option shows a check at its right edge, so it stays clear while you hover another row.
+- In the board switcher, the hover and current-board highlight covers the whole row, × included, instead of stopping short of it.
 - **Description** and **Notes** both end with a quiet *Basic Markdown* line (the app reads a subset, not all of Markdown). Hover it, tab to it, or tap it to see what is supported, every example written as you would type it: `**bold**`, `*italic*`, `` `code` ``, `- lists`, `[links](url)`, and for Notes `**Subsections**:`. Description has always shown Markdown on the card and in the task view, but the form never said so.
 
 ### Changed: filtering and search ease the board into place
