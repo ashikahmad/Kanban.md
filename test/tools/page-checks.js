@@ -846,6 +846,28 @@
     ok(x.left >= r.left && x.right <= r.right && x.top >= r.top && x.bottom <= r.bottom, 'the × sits inside the row');
   });
 
+  await check('button-sized labels (Cancel, filters, the language picker) sit centered on their capitals', async () => {
+    const off = (el) => {
+      const cs = getComputedStyle(el);
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+      const cap = ctx.measureText('H').actualBoundingBoxAscent * parseFloat(cs.fontSize) / 100;
+      const i = document.createElement('i'); i.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+      el.appendChild(i); const base = i.getBoundingClientRect().top; i.remove();
+      const host = el.closest('button').getBoundingClientRect();
+      return (host.top + host.height / 2) - (base - cap / 2);
+    };
+    const menu = document.getElementById('moreMenu'); menu.classList.add('open');
+    const probe = document.createElement('button'); probe.className = 'btn btn-secondary'; probe.innerHTML = '<span>Cancel</span>';
+    document.body.appendChild(probe);
+    try {
+      const labels = { button: probe.querySelector('span'), filter: document.querySelector('.fbtn .flabel'), language: document.querySelector('#languageSelector ~ .dd-trigger > span') };
+      const out = {};
+      for (const [k, el] of Object.entries(labels)) { ok(el, `${k} label`); if (el.closest('button').offsetParent === null && k === 'filter') continue; out[k] = +off(el).toFixed(2); ok(Math.abs(out[k]) <= 0.5, `${k} label off center by ${out[k]}px`); }
+      return JSON.stringify(out);
+    } finally { probe.remove(); menu.classList.remove('open'); }
+  });
+
   await check('a dropdown marks its selected option with a trailing check, and only that one', async () => {
     ddSetOptions('taskPriority', [{ value: '', label: 'None' }, { value: 'High', label: 'High' }, { value: 'Low', label: 'Low' }]);
     ddSetValue('taskPriority', 'High', true);

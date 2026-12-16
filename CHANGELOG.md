@@ -28,7 +28,7 @@
 - **Blocked by** shows the same chevron as the other dropdowns, in the same spot, instead of the browser's small black triangle.
 - **Blocked by** suggests tasks only once you have typed two characters, so clicking into it on a big board no longer opens a long list of every task. The hint under the field says so. Typing a single id digit and pressing Enter still adds that task.
 - Pressing Enter in **Blocked by** no longer adds the same task twice.
-- Button labels (Cancel, + Add, Create, the Tags / Category / User / Priority filters and the rest) sit on the button's vertical center. Most system fonts drew them a pixel or two high; the app now measures the font once at start and evens it out.
+- Button labels (Cancel, + Add, Create, the Tags / Category / User / Priority filters, the language picker in ☰ and the rest) sit on the button's vertical center. Most system fonts drew them a pixel or two high; the app now measures the font once at start and evens it out.
 - The fourth date field no longer pokes out of the form's right edge when the form is narrow.
 - In dropdowns (Column, Priority and the like), the selected option shows a check at its right edge, so it stays clear while you hover another row.
 - In the board switcher, the hover and current-board highlight covers the whole row, × included, instead of stopping short of it.
