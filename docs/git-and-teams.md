@@ -14,7 +14,7 @@ git commit -m "Update tasks"
 git push
 ```
 
-Because the app writes minimal patches, a normal day's edits are small, line-level diffs that git merges cleanly. Moving a card changes one line.
+Because the app writes minimal patches, a normal day's edits are small, line-level diffs that git merges cleanly. Moving a card to another column changes one line. Placing it at a specific spot moves its task block, since the file order is the board order.
 
 ### Resolving conflicts
 

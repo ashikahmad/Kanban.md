@@ -102,7 +102,7 @@ Measured on the example boards with `npm run measure` (tokens estimated as bytes
 | Move a task, tick a subtask, add a note | read the file + an edit call | 25–60 |
 | Instructions loaded per session | | ~2,300 for all 14 tools and the rules, ~1,100 read-only |
 
-- **Minimal patches.** Moving a card changes one line. Everything outside the change is byte-for-byte untouched.
+- **Minimal patches.** Moving a task to another column changes one line (placing it at a spot moves its block, because the file order is the board order). Everything outside the change is byte-for-byte untouched.
 - **Verified.** Every edit is re-parsed and must read back exactly as intended, or nothing is written.
 - **Concurrent-safe.** The tools take turns with a lock, the browser re-reads before it writes, and IDs are assigned atomically.
 - **Readable anywhere.** Each metadata field is on its own line and ends in two spaces (a Markdown hard break), so the files display correctly in any Markdown viewer.
