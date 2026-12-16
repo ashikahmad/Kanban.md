@@ -8,6 +8,7 @@
 - The date fields' calendar icon is drawn in the same muted style as the dropdown chevrons and lines up with them, so it no longer sits with extra space on its right.
 - **Blocked by** shows the same chevron as the other dropdowns, in the same spot, instead of the browser's small black triangle.
 - The fourth date field no longer pokes out of the form's right edge when the form is narrow.
+- The hint under **Notes** writes every example in Markdown, lists (`- item`) and links (`[text](url)`) included, not only bold, italic and code.
 
 ### Changed: filtering and search ease the board into place
 
