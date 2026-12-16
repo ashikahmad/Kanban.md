@@ -189,6 +189,7 @@
                 'taskForm.subtaskAdd': '+ Add',
                 'taskForm.notesLabel': 'Notes',
                 'taskForm.notesPlaceholder': 'Technical notes, results, decisions, etc...',
+                'taskForm.descriptionHelp': 'Markdown supported: **bold**, *italic*, `code`, - lists, [links](url)',
                 'taskForm.notesHelp': 'Markdown supported: **bold**, *italic*, `code`, - lists, [links](url), **Subsections**:',
                 'taskForm.cancel': 'Cancel',
                 'taskForm.create': 'Create',
@@ -593,6 +594,7 @@
                 'taskForm.subtaskAdd': '+ Ajouter',
                 'taskForm.notesLabel': 'Notes',
                 'taskForm.notesPlaceholder': 'Notes techniques, résultats, décisions, etc...',
+                'taskForm.descriptionHelp': 'Markdown supporté : **gras**, *italique*, `code`, - listes, [liens](url)',
                 'taskForm.notesHelp': 'Markdown supporté : **gras**, *italique*, `code`, - listes, [liens](url), **Sous-sections**:',
                 'taskForm.cancel': 'Annuler',
                 'taskForm.create': 'Créer',
@@ -1021,6 +1023,7 @@
                 'taskForm.subtaskAdd': '+ Hinzufügen',
                 'taskForm.notesLabel': 'Anmerkungen',
                 'taskForm.notesPlaceholder': 'Technische Anmerkungen, Ergebnisse, Entscheidungen, etc...',
+                'taskForm.descriptionHelp': 'Markdown-Unterstützung: **fett**, *kursiv*, `code`, - Listen, [Links](url)',
                 'taskForm.notesHelp': 'Markdown-Unterstützung: **fett**, *kursiv*, `code`, - Listen, [Links](url), **Abschnitte**:',
                 'taskForm.cancel': 'Abbrechen',
                 'taskForm.create': 'Erstellen',
@@ -1337,6 +1340,7 @@
                 'taskForm.subtaskAdd': '+ 添加',
                 'taskForm.notesLabel': '备注',
                 'taskForm.notesPlaceholder': '技术备注、结果、决策等...',
+                'taskForm.descriptionHelp': 'Markdown 支持: **粗体**, *斜体*, `代码`, - 列表, [链接](url)',
                 'taskForm.notesHelp': 'Markdown 支持: **粗体**, *斜体*, `代码`, - 列表, [链接](url), **子节标题**:',
                 'taskForm.cancel': '取消',
                 'taskForm.create': '创建',
@@ -1748,6 +1752,8 @@
             const tagsHelp = document.querySelector('label[for="taskTags"] + input + small');
             if (tagsHelp) tagsHelp.textContent = t('taskForm.tagsHelp');
 
+            const descriptionHelp = document.querySelector('#taskDescription + small');
+            if (descriptionHelp) descriptionHelp.textContent = t('taskForm.descriptionHelp');
             const notesHelp = document.querySelector('#taskNotes + small');
             if (notesHelp) notesHelp.textContent = t('taskForm.notesHelp');
 

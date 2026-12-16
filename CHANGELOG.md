@@ -9,6 +9,7 @@
 - **Blocked by** shows the same chevron as the other dropdowns, in the same spot, instead of the browser's small black triangle.
 - The fourth date field no longer pokes out of the form's right edge when the form is narrow.
 - The hint under **Notes** writes every example in Markdown, lists (`- item`) and links (`[text](url)`) included, not only bold, italic and code.
+- **Description** gets the same hint: it has always shown Markdown on the card and in the task view, but the form never said so.
 
 ### Changed: filtering and search ease the board into place
 
