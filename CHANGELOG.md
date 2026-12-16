@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.0 (2026-12-16)
 
 ### Changed: filtering and search ease the board into place
 
