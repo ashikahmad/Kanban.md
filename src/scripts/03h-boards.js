@@ -271,35 +271,14 @@
 
         function toggleBoardMenu(event) { togglePopover('boardMenu', 'boardMenuBtn', event); }
 
-        // Open recent opens on click (touch, keyboard) and, with a mouse, on hover like a desktop submenu. A hover-opened
-        // submenu closes a moment after the pointer leaves (the moment covers the gap to the submenu); a click pins it.
-        let recentPinned = false, recentHoverTimer = 0;
-        const recentHoverable = () => matchMedia('(hover: hover) and (pointer: fine) and (min-width: 641px)').matches;
-        function setRecentOpen(open, pinned = false) {
-            clearTimeout(recentHoverTimer);
-            recentPinned = open && pinned;
-            document.getElementById('recentMenu').classList.toggle('open', open);
+        function toggleRecentMenu(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('recentMenu');
+            const open = !menu.classList.contains('open');
+            menu.classList.toggle('open', open);
             document.getElementById('recentBtn').setAttribute('aria-expanded', String(open));
             document.getElementById('recentBtn').classList.toggle('is-on', open);
         }
-        function toggleRecentMenu(event) {
-            event.stopPropagation();
-            const isOpen = document.getElementById('recentMenu').classList.contains('open');
-            if (isOpen && !recentPinned && recentHoverable()) setRecentOpen(true, true); // opened by hover: the click keeps it
-            else setRecentOpen(!isOpen, true);
-        }
-        (function wireRecentHover() {
-            const sub = document.getElementById('recentBtn').closest('.menu-sub');
-            sub.addEventListener('mouseenter', () => {
-                if (!recentHoverable()) return;
-                clearTimeout(recentHoverTimer);
-                if (!document.getElementById('recentMenu').classList.contains('open')) setRecentOpen(true);
-            });
-            sub.addEventListener('mouseleave', () => {
-                if (!recentHoverable() || recentPinned) return;
-                recentHoverTimer = setTimeout(() => setRecentOpen(false), 250);
-            });
-        })();
 
         // ---- opening and closing ----
         async function pickBoard(id) {

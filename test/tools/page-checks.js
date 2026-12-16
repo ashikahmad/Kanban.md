@@ -816,35 +816,6 @@
     } finally { boardList = saved; renderRecentMenu(); }
   });
 
-  await check('Open recent opens on hover with a mouse, closes after the pointer leaves, and a click pins it', async () => {
-    if (!matchMedia('(hover: hover) and (pointer: fine) and (min-width: 641px)').matches) return 'skipped: no mouse hover here';
-    const sub = document.getElementById('recentBtn').closest('.menu-sub');
-    const menu = document.getElementById('recentMenu');
-    const isOpen = () => menu.classList.contains('open');
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    closeMenus();
-    sub.dispatchEvent(new MouseEvent('mouseenter'));
-    ok(isOpen(), 'hover opens');
-    eq(document.getElementById('recentBtn').getAttribute('aria-expanded'), 'true', 'aria-expanded follows');
-    sub.dispatchEvent(new MouseEvent('mouseleave'));
-    ok(isOpen(), 'stays open for a moment, to cross the gap');
-    sub.dispatchEvent(new MouseEvent('mouseenter'));
-    await wait(300);
-    ok(isOpen(), 'coming back in time keeps it open');
-    sub.dispatchEvent(new MouseEvent('mouseleave'));
-    await wait(300);
-    ok(!isOpen(), 'closes after the pointer leaves');
-    sub.dispatchEvent(new MouseEvent('mouseenter'));
-    document.getElementById('recentBtn').click();
-    ok(isOpen(), 'a click on a hover-opened submenu keeps it open');
-    sub.dispatchEvent(new MouseEvent('mouseleave'));
-    await wait(300);
-    ok(isOpen(), 'pinned by the click: leaving does not close it');
-    document.getElementById('recentBtn').click();
-    ok(!isOpen(), 'a second click closes it');
-    closeMenus();
-  });
-
   await check('a dropdown marks its selected option with a trailing check, and only that one', async () => {
     ddSetOptions('taskPriority', [{ value: '', label: 'None' }, { value: 'High', label: 'High' }, { value: 'Low', label: 'Low' }]);
     ddSetValue('taskPriority', 'High', true);
