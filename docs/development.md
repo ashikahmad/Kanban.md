@@ -32,7 +32,7 @@ Useful starting points in `src/`:
 
 - `styles/00-variables.css` holds the design tokens: spacing, radius, type scale and the light and dark colour ladders. Change a colour or a size there.
 - Surfaces are layered `--c-page` < `--c-column` < `--c-card` < `--c-pop`, so a new component only has to pick the right level.
-- `scripts/13-toolbar.js` has the menus and popovers, `scripts/06-filters.js` the filter logic, `scripts/04a-persist.js` how the page saves and watches the files, `scripts/03a-sources.js` to `03f-refresh.js` the data sources (folder, web, picked folder, served), the status bar and refreshing a read-only board, and `scripts/02-i18n.js` the translations.
+- `scripts/13-toolbar.js` has the menus and popovers, `scripts/06-filters.js` the filter logic, `scripts/04a-persist.js` how the page saves and watches the files, `scripts/03a-sources.js` to `03f-refresh.js` the data sources (folder, web, picked folder, served), the status bar and refreshing a read-only board, and `scripts/02-i18n.js` the translation helpers. The strings themselves are in `locales/*.json`, one flat file per language, which the build inlines (see [Translating](translating.md)).
 
 ## How we run this project
 
