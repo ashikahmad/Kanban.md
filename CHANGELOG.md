@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed: filtering and search ease the board into place
+
+- Picking or clearing a filter, or typing in the search, no longer makes the board jump. Cards that stay slide to their new spots, cards that no longer match fade out where they were, and cards that come back fade in. It takes about a quarter of a second.
+- Only cards on screen are animated, so a board with thousands of cards stays fast. With the system's reduce-motion setting on, the board changes at once, as before.
+
 ### Added: a drop zone while dragging cards
 
 - While you drag a card, the column it would land in is tinted and a card-sized slot (a thin card outline, a shade darker than the column) opens at the exact spot. Letting go puts the card in that gap, so what you see is what the file gets. Outside the columns the gap goes back to where the card came from.

@@ -146,3 +146,9 @@
         pre { margin: var(--s-3) 0; border-radius: var(--r-sm); overflow-x: auto; background: var(--c-code-bg); padding: var(--s-3); }
         pre code { font-family: var(--mono); font-size: var(--fs-sm); line-height: 1.5; color: var(--c-code-text); display: block; background: none; padding: 0; }
         code { background: var(--c-code-bg); color: var(--c-code-text); padding: 1px 5px; border-radius: 4px; font-family: var(--mono); font-size: 0.9em; }
+
+        /* A card leaving the board on a filter or search change: a copy fades out where it was (08c-board-motion.js).
+           It sits under the cards that stay, so they slide over it, and under the sticky title row; it takes no clicks.
+           isolation makes the column its own stacking context, so z-index -1 still paints above the column's background. */
+        .kanban-column.has-leaving { position: relative; isolation: isolate; }
+        .task-card.task-card--leaving { position: absolute; margin: 0; z-index: -1; pointer-events: none; box-sizing: border-box; }

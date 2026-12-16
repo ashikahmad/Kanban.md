@@ -232,6 +232,24 @@
     eq(proj.log, ['kanban.md']);
   });
 
+  await check('a filter change eases the board: leaving cards fade out as copies, then nothing is left behind', async () => {
+    const proj = await fresh();
+    const shown = () => [...document.querySelectorAll('#kanbanBoard .task-card:not(.task-card--leaving)')].map((c) => c.dataset.taskId);
+    const all = shown();
+    setFilterValue('priority', 'Medium', true);
+    const kept = tasks.filter((t) => t.priority === 'Medium' && all.includes(t.id)).map((t) => t.id);
+    eq(shown().sort(), kept.sort(), 'only matching cards are real cards');
+    const ghosts = [...document.querySelectorAll('.task-card--leaving')];
+    ok(ghosts.length > 0, 'leaving cards have a fading copy');
+    ok(ghosts.every((g) => g.getAttribute('aria-hidden') === 'true' && getComputedStyle(g).pointerEvents === 'none'), 'copies are inert');
+    await new Promise((r) => setTimeout(r, 400));
+    ok(!document.querySelector('.task-card--leaving, .has-leaving'), 'copies removed once faded');
+    clearFilters();
+    await new Promise((r) => setTimeout(r, 400));
+    eq(shown().sort(), all.sort(), 'clearing brings every card back');
+    eq(proj.log, [], 'filtering writes nothing');
+  });
+
   await check('a board with legacy Order keys shows their order, and the next edit makes it the file order', async () => {
     const proj = await fresh(legacyKeys);
     const shown = orderedTasks(tasks).map((t) => t.id);

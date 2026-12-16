@@ -98,7 +98,7 @@
             if (on && idx < 0) activeFilters.push({ type, value });
             if (!on && idx >= 0) activeFilters.splice(idx, 1);
             renderFilters();
-            renderKanban();
+            renderKanbanAnimated();
         }
 
         // Reflect activeFilters in the checklists, the per-filter counts, the Filters badge and "Clear all"
@@ -121,13 +121,13 @@
         function removeFilter(idx) {
             activeFilters.splice(idx, 1);
             renderFilters();
-            renderKanban();
+            renderKanbanAnimated();
         }
 
         function clearFilters() {
             activeFilters = [];
             renderFilters();
-            renderKanban();
+            renderKanbanAnimated();
         }
 
         // Global search functions
@@ -140,7 +140,7 @@
             clearBtn.style.display = globalSearchTerm ? 'block' : 'none';
 
             // Re-render kanban with search filter
-            renderKanban();
+            renderKanbanAnimated();
         }
 
         function clearGlobalSearch() {
@@ -149,7 +149,7 @@
             input.value = '';
             globalSearchTerm = '';
             clearBtn.style.display = 'none';
-            renderKanban();
+            renderKanbanAnimated();
         }
 
         function renderFilters() {
@@ -212,7 +212,7 @@
             if (!activeFilters.find(f => f.type === type && f.value === value)) {
                 activeFilters.push({ type, value });
                 renderFilters();
-                renderKanban();
+                renderKanbanAnimated();
             }
         }
 
