@@ -78,6 +78,15 @@
                     continue;
                 }
 
+                // #### and ##### are subsections of a task (### in the file), so they nest below it in any editor.
+                // Fewer #s stay plain text: in the file they would read as a column or a task of their own.
+                const heading = line.trim().match(/^(#{4,5})\s+(.+)$/);
+                if (heading) {
+                    if (inList) { result.push('</ul>'); inList = false; }
+                    const level = heading[1].length;
+                    result.push(`<h${level} class="md-h${level}">${heading[2].replace(/\s+#+$/, '')}</h${level}>`);
+                    continue;
+                }
                 if (line.trim().startsWith('- ')) {
                     if (!inList) {
                         result.push('<ul style="margin: 0.5rem 0; padding-left: 1.5rem;">');

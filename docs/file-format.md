@@ -60,6 +60,15 @@ Task description...
 - [x] Completed subtask
 - [ ] Last subtask
 
+**Notes**:
+Free-form Markdown, to the end of the task.
+
+#### Decisions
+- Chose WebSockets over polling.
+
+##### Open questions
+- Retry policy?
+
 ### TASK-002 | Other task
 **Status**: in-progress
 ...
@@ -70,6 +79,7 @@ Task description...
 - Every metadata field has its own line and is optional. A task can have a priority and no category. Empty fields are left out.
 - The order of the task blocks in the file is the order of the cards in each column. (Boards written before 2.2 may have an `**Order**: 3000` line on each task. It is still read, and the next save puts the blocks in that order and removes the lines.)
 - An optional `**Blocked by**: TASK-007, TASK-012` line (written after `Tags`, read anywhere in the metadata) lists the tasks this one waits on. Only this direction is stored; "blocks" is worked out from it. The ids can name a task in `kanban.md`, the backlog file or the archive. A line whose value is not just task ids (say `**Blocked by**: waiting on legal`) is left alone as ordinary description text. It is advice only: nothing stops a blocked task from moving. Versions of the app, the CLI and the MCP server from before this field existed read the line as part of the description, keep it as long as the description is not edited away, and show it as plain text.
+- Notes take their own headings one level below the task: `####` for a subsection, `#####` inside one. The task is `###` and the column list `##`, so the file keeps one outline in any Markdown editor, and the app shows these as headings. A `#`, `##` or `###` line in notes stays plain text in the app, and a line shaped like a task header (`### TASK-9 | …`) would start a new task, so the tools refuse it. Older notes that use bold labels (`**Result**:`) still show as before.
 - Optional configuration lines: `**Housekeeping**: …` and `**Backlog file**: backlog.md (backlog)`.
 
 ## `archive.md`
@@ -102,10 +112,10 @@ Real-time notification system with WebSockets.
 
 **Notes**:
 
-**Result**:
+#### Result
 Functional notification system with WebSocket, REST API and emails.
 
-**Tests performed**:
+#### Tests performed
 - 100 simultaneous connections OK
 ```
 

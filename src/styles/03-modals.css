@@ -19,8 +19,8 @@
 
         .form-stack { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-4); }
         .form-grid { display: grid; gap: var(--s-3); }
-        .form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
-        .form-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+        .form-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .form-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } /* minmax: a date field may not push the 4th one out of the form */
         #taskNotes { font-family: var(--mono); font-size: var(--fs-sm); }
 
         .actions { display: flex; gap: var(--s-2); justify-content: flex-end; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--c-border); }
@@ -71,3 +71,23 @@
         .discard-hint { margin-top: var(--s-2); font-size: var(--fs-xs); color: var(--c-faint); }
         .kb-list dd { margin: 0; font-size: var(--fs-sm); }
         kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; border: 1px solid var(--c-border-strong); border-bottom-width: 2px; border-radius: var(--r-sm); background: var(--c-card); color: var(--c-text); font-family: var(--mono); font-size: var(--fs-xs, 11px); line-height: 1.5; text-align: center; }
+
+        /* "Markdown supported" under Description and Notes: a quiet footer whose tooltip lists the syntax.
+           Shown on hover and on keyboard focus; a click or tap pins it (.open, 07-columns-form.js). */
+        .md-hint { position: relative; align-self: flex-start; }
+        .md-hint-btn { border: 0; padding: 0; background: none; font: inherit; color: inherit; cursor: help; text-decoration: underline dotted; text-underline-offset: 2px; }
+        .md-hint-btn:hover, .md-hint.open .md-hint-btn { color: var(--c-muted); }
+        .md-hint-tip {
+            display: none; position: absolute; left: 0; bottom: calc(100% + var(--s-1)); z-index: 10;
+            width: max-content; max-width: min(600px, calc(100vw - 64px)); padding: var(--s-2) var(--s-3);
+            background: var(--c-pop); border-radius: var(--r-sm); box-shadow: var(--shadow-pop);
+            color: var(--c-text); font-family: var(--mono); font-size: var(--fs-xs); line-height: 1.5; white-space: normal;
+        }
+        .md-hint:hover .md-hint-tip, .md-hint-btn:focus-visible + .md-hint-tip, .md-hint.open .md-hint-tip { display: block; }
+        .md-hint.dismissed .md-hint-tip { display: none; }
+
+        /* Note subsections: #### and ##### under the task's own ### (05-markdown.js) */
+        .md-h4, .md-h5 { margin: var(--s-4) 0 var(--s-1); font-weight: 600; line-height: 1.35; color: var(--c-text); }
+        .md-h4 { font-size: var(--fs-md); }
+        .md-h5 { font-size: var(--fs-sm); color: var(--c-muted); }
+        .md-h4:first-child, .md-h5:first-child { margin-top: 0; }

@@ -216,6 +216,7 @@
                 <div class="field">
                     <label for="taskDescription">Description</label>
                     <textarea id="taskDescription" rows="3"></textarea>
+                    <small class="md-hint"><button type="button" class="md-hint-btn" aria-describedby="taskDescriptionMdTip" aria-expanded="false">Basic Markdown</button><span class="md-hint-tip" id="taskDescriptionMdTip" role="tooltip">Supported: **bold**, *italic*, `code`, - lists, [links](url)</span></small>
                 </div>
                 <div class="field">
                     <label>Subtasks</label>
@@ -228,7 +229,7 @@
                 <div class="field">
                     <label for="taskNotes">Notes</label>
                     <textarea id="taskNotes" rows="5"></textarea>
-                    <small>Markdown supported</small>
+                    <small class="md-hint"><button type="button" class="md-hint-btn" aria-describedby="taskNotesMdTip" aria-expanded="false">Basic Markdown</button><span class="md-hint-tip" id="taskNotesMdTip" role="tooltip">Supported: **bold**, *italic*, `code`, - lists, [links](url), #### Subsection</span></small>
                 </div>
                 <div class="actions">
                     <button type="button" class="btn btn-secondary" onclick="requestCloseTaskForm()">Cancel</button>

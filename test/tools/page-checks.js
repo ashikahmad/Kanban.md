@@ -834,6 +834,34 @@
     ok(shown('openUrlBtn') && document.querySelector('#welcomeScreen .welcome-alt button'), 'menu item and start-screen button');
   });
 
+  await check('Open recent offers "Clear recent" only when it lists a board', async () => {
+    const saved = boardList;
+    try {
+      boardList = saved.filter((b) => b.open);
+      renderRecentMenu();
+      const menu = document.getElementById('recentMenu');
+      ok(!menu.querySelector('.bm-clear'), 'no Clear recent on an empty list');
+      ok(menu.querySelector('.bm-hint'), 'the empty hint shows');
+      boardList = [...boardList, { id: 'check-closed', kind: 'web', name: 'example.com/board', title: 'Closed board', open: false, lastAccessed: Date.now() - 60000, href: 'https://example.com/board/kanban.md' }];
+      renderRecentMenu();
+      ok(menu.querySelector('.bm-clear'), 'Clear recent with a closed board listed');
+      ok(!menu.querySelector('.bm-hint'), 'no empty hint');
+    } finally { boardList = saved; renderRecentMenu(); }
+  });
+
+  await check('a dropdown marks its selected option with a trailing check, and only that one', async () => {
+    ddSetOptions('taskPriority', [{ value: '', label: 'None' }, { value: 'High', label: 'High' }, { value: 'Low', label: 'Low' }]);
+    ddSetValue('taskPriority', 'High', true);
+    const opts = [...ddRoot('taskPriority').querySelectorAll('.dd-menu .dd-opt')];
+    const marked = opts.filter((o) => { const a = getComputedStyle(o, '::after'); return a.content !== 'none' && a.content !== 'normal'; });
+    eq(marked.map((o) => o.dataset.value), ['High'], 'only the selected option has the check');
+    const a = getComputedStyle(marked[0], '::after');
+    ok(a.marginLeft !== '0px' && a.width === '14px', `check sits at the trailing edge (${a.marginLeft}, ${a.width})`);
+    ddSetValue('taskPriority', 'Low', true);
+    eq(opts.filter((o) => getComputedStyle(o, '::after').content !== 'none').map((o) => o.dataset.value), ['Low'], 'the check follows the value');
+    ddSetValue('taskPriority', '', true);
+  });
+
   await check('board text cannot inject HTML through a code block label; links open safely', async () => {
     const html = markdownToHtml('```<img src=x onerror=alert(1)>\ncode\n```\n[site](https://example.com)');
     ok(!/<img/i.test(html), 'label escaped');

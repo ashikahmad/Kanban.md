@@ -121,7 +121,7 @@ Other assistants need nothing beyond the instruction block that `init` writes, b
 
 - Create tasks and break them into subtasks.
 - Move them between columns and tick subtasks as work progresses.
-- Record the result in the task's `**Notes**`.
+- Record the result in the task's `**Notes**`, under a `#### Result` heading (notes use `####` and `#####`, one level below the task's `###`).
 - Reference the task in commits (`TASK-042`), with the board change in the same commit.
 - Leave finished tasks in Done, and archive only when asked.
 

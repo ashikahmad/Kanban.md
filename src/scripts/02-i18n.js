@@ -188,13 +188,15 @@
                 'taskForm.tagsLabel': 'Tags',
                 'taskForm.tagsPlaceholder': '#bug #feature',
                 'taskForm.tagsHelp': 'Separate with spaces',
+                'taskForm.markdownSupported': 'Basic Markdown',
                 'taskForm.descriptionLabel': 'Description',
                 'taskForm.subtasksLabel': 'Subtasks',
                 'taskForm.subtaskPlaceholder': 'Add a subtask...',
                 'taskForm.subtaskAdd': '+ Add',
                 'taskForm.notesLabel': 'Notes',
                 'taskForm.notesPlaceholder': 'Technical notes, results, decisions, etc...',
-                'taskForm.notesHelp': 'Markdown supported: **bold**, *italic*, `code`, lists, links, **Subsections**:',
+                'taskForm.descriptionHelp': 'Supported: **bold**, *italic*, `code`, - lists, [links](url)',
+                'taskForm.notesHelp': 'Supported: **bold**, *italic*, `code`, - lists, [links](url), #### Subsection',
                 'taskForm.cancel': 'Cancel',
                 'taskForm.create': 'Create',
                 'taskForm.save': 'Save',
@@ -226,7 +228,7 @@
                 'links.severalMatches': 'Several tasks match "{q}". Pick one from the list.',
                 'links.blocks': 'Blocks',
                 'links.add': 'Add a task: id or title',
-                'links.help': 'Pick from the list. A task waiting on others shows a lock on its card.',
+                'links.help': 'Type 2 or more characters of an id or title to see matches. A task waiting on others shows a lock on its card.',
                 'links.badge': 'Open blockers ({count}): {list}',
                 'links.inBacklog': 'In backlog',
                 'links.backlogNote': '{id} is in the backlog.',
@@ -604,13 +606,15 @@
                 'taskForm.tagsLabel': 'Tags',
                 'taskForm.tagsPlaceholder': '#bug #feature',
                 'taskForm.tagsHelp': 'Séparez avec des espaces',
+                'taskForm.markdownSupported': 'Markdown de base',
                 'taskForm.descriptionLabel': 'Description',
                 'taskForm.subtasksLabel': 'Sous-tâches',
                 'taskForm.subtaskPlaceholder': 'Ajouter une sous-tâche...',
                 'taskForm.subtaskAdd': '+ Ajouter',
                 'taskForm.notesLabel': 'Notes',
                 'taskForm.notesPlaceholder': 'Notes techniques, résultats, décisions, etc...',
-                'taskForm.notesHelp': 'Markdown supporté : **gras**, *italique*, `code`, listes, liens, **Sous-sections**:',
+                'taskForm.descriptionHelp': 'Pris en charge : **gras**, *italique*, `code`, - listes, [liens](url)',
+                'taskForm.notesHelp': 'Pris en charge : **gras**, *italique*, `code`, - listes, [liens](url), #### Sous-section',
                 'taskForm.cancel': 'Annuler',
                 'taskForm.create': 'Créer',
                 'taskForm.save': 'Enregistrer',
@@ -642,7 +646,7 @@
                 'links.severalMatches': 'Plusieurs tâches correspondent à « {q} ». Choisissez dans la liste.',
                 'links.blocks': 'Bloque',
                 'links.add': 'Ajouter une tâche : identifiant ou titre',
-                'links.help': 'Choisissez dans la liste. Une tâche qui en attend d\'autres porte un cadenas sur sa carte.',
+                'links.help': 'Tapez au moins 2 caractères d\'un id ou d\'un titre pour voir les tâches. Une tâche qui en attend d\'autres porte un cadenas sur sa carte.',
                 'links.badge': 'Bloquants ouverts ({count}) : {list}',
                 'links.inBacklog': 'Dans le backlog',
                 'links.backlogNote': '{id} est dans le backlog.',
@@ -1033,13 +1037,15 @@
                 'taskForm.tagsLabel': 'Tags',
                 'taskForm.tagsPlaceholder': '#bug #feature',
                 'taskForm.tagsHelp': 'Mit Leerzeichen trennen',
+                'taskForm.markdownSupported': 'Einfaches Markdown',
                 'taskForm.descriptionLabel': 'Beschreibung',
                 'taskForm.subtasksLabel': 'Unteraufgaben',
                 'taskForm.subtaskPlaceholder': 'Unteraufgabe hinzufügen...',
                 'taskForm.subtaskAdd': '+ Hinzufügen',
                 'taskForm.notesLabel': 'Anmerkungen',
                 'taskForm.notesPlaceholder': 'Technische Anmerkungen, Ergebnisse, Entscheidungen, etc...',
-                'taskForm.notesHelp': 'Markdown-Unterstützung: **fett**, *kursiv*, `code`, Listen, Links, **Abschnitte**:',
+                'taskForm.descriptionHelp': 'Unterstützt: **fett**, *kursiv*, `code`, - Listen, [Links](url)',
+                'taskForm.notesHelp': 'Unterstützt: **fett**, *kursiv*, `code`, - Listen, [Links](url), #### Abschnitt',
                 'taskForm.cancel': 'Abbrechen',
                 'taskForm.create': 'Erstellen',
                 'taskForm.save': 'Speichern',
@@ -1344,13 +1350,15 @@
                 'taskForm.tagsLabel': '标签',
                 'taskForm.tagsPlaceholder': '#bug #feature',
                 'taskForm.tagsHelp': '用空格分隔',
+                'taskForm.markdownSupported': '基础 Markdown',
                 'taskForm.descriptionLabel': '描述',
                 'taskForm.subtasksLabel': '子任务',
                 'taskForm.subtaskPlaceholder': '添加子任务...',
                 'taskForm.subtaskAdd': '+ 添加',
                 'taskForm.notesLabel': '备注',
                 'taskForm.notesPlaceholder': '技术备注、结果、决策等...',
-                'taskForm.notesHelp': 'Markdown 支持: **粗体**, *斜体*, `代码`, 列表, 链接, **子节标题**:',
+                'taskForm.descriptionHelp': '支持: **粗体**, *斜体*, `代码`, - 列表, [链接](url)',
+                'taskForm.notesHelp': '支持: **粗体**, *斜体*, `代码`, - 列表, [链接](url), #### 子节标题',
                 'taskForm.cancel': '取消',
                 'taskForm.create': '创建',
                 'taskForm.save': '保存',
@@ -1761,8 +1769,12 @@
             const tagsHelp = document.querySelector('label[for="taskTags"] + input + small');
             if (tagsHelp) tagsHelp.textContent = t('taskForm.tagsHelp');
 
-            const notesHelp = document.querySelector('#taskNotes + small');
-            if (notesHelp) notesHelp.textContent = t('taskForm.notesHelp');
+            // "Markdown supported" under Description and Notes; the syntax itself is in its tooltip (07-columns-form.js)
+            document.querySelectorAll('.md-hint-btn').forEach((b) => { b.textContent = t('taskForm.markdownSupported'); });
+            const descriptionTip = document.getElementById('taskDescriptionMdTip');
+            if (descriptionTip) descriptionTip.textContent = t('taskForm.descriptionHelp');
+            const notesTip = document.getElementById('taskNotesMdTip');
+            if (notesTip) notesTip.textContent = t('taskForm.notesHelp');
 
             // Update subtasks label
             const subtasksLabel = document.querySelector('#formSubtasksList').previousElementSibling;
