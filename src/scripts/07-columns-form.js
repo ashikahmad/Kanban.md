@@ -135,6 +135,20 @@
         document.addEventListener('input', e => { if (e.target.matches?.('input[type="date"]')) syncDateEmpty(e.target.parentNode); });
         document.addEventListener('reset', e => setTimeout(() => syncDateEmpty(e.target)), true);
 
+        // "Markdown supported" hints: the syntax shows on hover and keyboard focus (CSS), and a click or tap pins it
+        // open (.open) until focus leaves. Esc hides a showing tip (.dismissed) before it can close the form.
+        document.querySelectorAll('.md-hint').forEach((hint) => {
+            const btn = hint.querySelector('.md-hint-btn');
+            const shown = () => getComputedStyle(hint.querySelector('.md-hint-tip')).display !== 'none';
+            const set = (open) => { hint.classList.toggle('open', open); hint.classList.remove('dismissed'); btn.setAttribute('aria-expanded', String(open)); };
+            btn.addEventListener('click', () => set(!hint.classList.contains('open')));
+            btn.addEventListener('blur', () => set(false));
+            hint.addEventListener('mouseleave', () => hint.classList.remove('dismissed'));
+            btn.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && shown()) { e.stopPropagation(); set(false); hint.classList.add('dismissed'); } // focus stays put
+            });
+        });
+
         function closeTaskModal() {
             document.getElementById('newTaskModal').classList.remove('active');
             document.getElementById('newTaskForm').reset();

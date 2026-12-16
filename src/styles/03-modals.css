@@ -69,3 +69,17 @@
         .kb-list dt { white-space: nowrap; color: var(--c-muted); font-size: var(--fs-sm); }
         .kb-list dd { margin: 0; font-size: var(--fs-sm); }
         kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; border: 1px solid var(--c-border-strong); border-bottom-width: 2px; border-radius: var(--r-sm); background: var(--c-card); color: var(--c-text); font-family: var(--mono); font-size: var(--fs-xs, 11px); line-height: 1.5; text-align: center; }
+
+        /* "Markdown supported" under Description and Notes: a quiet footer whose tooltip lists the syntax.
+           Shown on hover and on keyboard focus; a click or tap pins it (.open, 07-columns-form.js). */
+        .md-hint { position: relative; align-self: flex-start; }
+        .md-hint-btn { border: 0; padding: 0; background: none; font: inherit; color: inherit; cursor: help; text-decoration: underline dotted; text-underline-offset: 2px; }
+        .md-hint-btn:hover, .md-hint.open .md-hint-btn { color: var(--c-muted); }
+        .md-hint-tip {
+            display: none; position: absolute; left: 0; bottom: calc(100% + var(--s-1)); z-index: 10;
+            width: max-content; max-width: min(600px, calc(100vw - 64px)); padding: var(--s-2) var(--s-3);
+            background: var(--c-pop); border-radius: var(--r-sm); box-shadow: var(--shadow-pop);
+            color: var(--c-text); font-family: var(--mono); font-size: var(--fs-xs); line-height: 1.5; white-space: normal;
+        }
+        .md-hint:hover .md-hint-tip, .md-hint-btn:focus-visible + .md-hint-tip, .md-hint.open .md-hint-tip { display: block; }
+        .md-hint.dismissed .md-hint-tip { display: none; }
