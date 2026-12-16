@@ -17,7 +17,7 @@ Kanban.md turns two Markdown files, `kanban.md` and `archive.md`, into an intera
 
 - **Your tasks, as files.** Plain Markdown that works in any editor and displays properly in any Markdown viewer, including GitHub.
 - **Fits in git.** Edits are small line-level patches, so moving a card to another column changes one line and diffs stay readable. The file reads in the same order as the board.
-- **A real board.** Drag-and-drop columns you define, subtasks with progress bars, priorities, tags, categories, assignees, due dates, search, filters, an archive, several projects, light and dark themes, four interface languages, and keyboard shortcuts for everything (**N** for a new task, **?** for the list).
+- **A real board.** Drag-and-drop columns you define, subtasks with progress bars, priorities, tags, categories, assignees, due dates, search, filters, an archive, several projects, light and dark themes, five interface languages (English, French, German, Simplified Chinese and Bengali, with [more welcome](docs/translating.md)), and keyboard shortcuts for everything (**N** for a new task, **?** for the list).
 - **Humans and AI at the same time.** A CLI and an MCP server let agents read and change the board safely while you use the browser. Changes show up on both sides within a couple of seconds, and concurrent edits are merged, not overwritten.
 - **Cheap for AI.** An agent reads a few hundred tokens instead of the whole board. A "what is in this column?" question on a 100-task board costs about 1,000 tokens instead of about 20,000.
 - **Private by construction.** Nothing leaves your machine. No telemetry, no CDN, works offline, and the hosted app installs as an app.
@@ -67,6 +67,7 @@ The same operations are available from the shell as the `kanbanmd` CLI (`npx -y 
 | [Working with AI agents](docs/ai-agents.md) | MCP server, CLI, assistant setup, token costs |
 | [File format](docs/file-format.md) | `kanban.md` and `archive.md`, configuration, migration |
 | [Git and teams](docs/git-and-teams.md) | Sharing a board, conflicts, workflows |
+| [Translating](docs/translating.md) | Help translate the interface on Weblate, or add a language |
 | [Development](docs/development.md) | Build, test, code layout, contributing, how we run the project |
 | [About this fork](docs/about-this-fork.md) | Where Kanban.md comes from and how it differs from the original |
 

@@ -12,3 +12,4 @@ export * from './share.js';
 export * from './links.js';
 export * from './board-url.js';
 export * from './housekeeping.js';
+export * from './i18n.js';

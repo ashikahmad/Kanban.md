@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added: Bengali, and translations anyone can help with
+
+- The interface is now in Bengali (বাংলা) too. A browser set to Bengali opens in it, or pick it under ☰ › Language.
+- The strings moved out of the code into `src/locales/<language>.json`, one flat file per language, ready for [Hosted Weblate](https://hosted.weblate.org/) so people can translate in their browser. [Translating](docs/translating.md) explains how to help or add a language.
+- The language menu lists every language the app has strings for, each in its own script.
+- A browser set to Chinese (China), `zh-CN`, now opens in Simplified Chinese instead of English, and the app uses the browser's whole list of preferred languages, not only the first. The page's `lang` follows the chosen language, so the browser picks the right fonts.
+
 ## 2.2.0 (2026-12-16)
 
 ### Fixed: design review of the board switcher, drafts, open-from-URL and keyboard work

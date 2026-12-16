@@ -20,6 +20,17 @@ function concatDir(dir, ext) {
     .join('\n\n');
 }
 
+// UI strings: one flat JSON file per language in src/locales (the translation platform commits there),
+// inlined as `translations`. The file name is the language code the page and localStorage use.
+function localesScript() {
+  const translations = {};
+  for (const f of readdirSync('src/locales').filter((n) => n.endsWith('.json')).sort()) {
+    translations[f.slice(0, -5)] = JSON.parse(readFileSync(join('src/locales', f), 'utf8'));
+  }
+  if (!translations.en) throw new Error('build: src/locales/en.json is missing');
+  return `/* ===== locales (src/locales/*.json) ===== */\nconst translations = ${JSON.stringify(translations)};`;
+}
+
 const css = concatDir('src/styles', '.css');
 // The core (core/*.js) is ES modules so Node (CLI, MCP server, tests) imports it directly. For the
 // page it is bundled into one namespace (esbuild, dev dependency only; the output stays a single
@@ -35,6 +46,7 @@ const PAGE_CORE_EXPORTS = [
   'indexTasks', 'blockersOf', 'blockedByThis', 'hasCycle', 'isFinished', 'parseTaskIds',
   'resolveBoardUrl', 'boardFileUrl', 'looksLikeBoard',
   'datesForStatusChange', 'localToday',
+  'pickLanguage', 'languageOptions', 'htmlLang',
 ];
 // Reachable as KanbanCore.<name> (for the test harness) but not bound as globals.
 const NAMESPACE_ONLY = ['diffStats'];
@@ -53,7 +65,7 @@ const core = `/* ===== core (bundled) ===== */\n${bundled.trim()}\nconst { ${PAG
 const gfm = buildSync({
   entryPoints: ['src/vendor/gfm.js'], bundle: true, format: 'iife', globalName: 'GfmRender', target: 'es2020', write: false, legalComments: 'none', minify: !dev,
 }).outputFiles[0].text;
-const js = `/* ===== gfm (bundled) ===== */\n${gfm.trim()}\nconst { renderGfm } = GfmRender;\n\n${core}\n\n${concatDir('src/scripts', '.js')}`;
+const js = `/* ===== gfm (bundled) ===== */\n${gfm.trim()}\nconst { renderGfm } = GfmRender;\n\n${core}\n\n${localesScript()}\n\n${concatDir('src/scripts', '.js')}`;
 
 // Minify the script here: html-minifier-terser silently leaves a script unminified when it cannot parse the
 // page around it, which is what happened once the bundled GFM renderer was in it. Classic script (not a
