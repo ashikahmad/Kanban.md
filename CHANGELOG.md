@@ -13,7 +13,7 @@
 - In the task form, a date field with no date shows its dd/mm/yyyy hint in the faint placeholder color, like the other fields' hints, instead of in full text color. A field with a date keeps the normal color.
 - The date fields' calendar icon is drawn in the same muted style as the dropdown chevrons and lines up with them, so it no longer sits with extra space on its right.
 - **Blocked by** shows the same chevron as the other dropdowns, in the same spot, instead of the browser's small black triangle.
-- **Blocked by** suggests tasks only once you have typed two characters, so clicking into it on a big board no longer opens a long list of every task. Typing a single id digit and pressing Enter still adds that task.
+- **Blocked by** suggests tasks only once you have typed two characters, so clicking into it on a big board no longer opens a long list of every task. The hint under the field says so. Typing a single id digit and pressing Enter still adds that task.
 - Pressing Enter in **Blocked by** no longer adds the same task twice.
 - Button labels (Cancel, + Add, Create, the Tags / Category / User / Priority filters and the rest) sit on the button's vertical center. Most system fonts drew them a pixel or two high; the app now measures the font once at start and evens it out.
 - The fourth date field no longer pokes out of the form's right edge when the form is narrow.
