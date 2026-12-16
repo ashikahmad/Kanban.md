@@ -208,7 +208,19 @@
             if (source !== src) return; // another board was opened meanwhile
             const target = folderSource(folder);
             try {
-                if (await target.version('kanban.md') !== null) { alert(t('draft.folderHasBoard', { folder: folder.name })); return; }
+                if (await target.version('kanban.md') !== null) { // never write over a board: say so, and offer the picker again
+                    showBoardDialog({
+                        label: t('draft.folderHasBoardTitle'),
+                        titleHtml: `${FOLDER_WARN_ICON()}<span>${escapeHtml(t('draft.folderHasBoardTitle'))}</span>`,
+                        closable: true,
+                        body: `<p>${escapeHtml(t('draft.folderHasBoard', { folder: folder.name }))}</p>`,
+                        actions: [
+                            { label: t('web.cancel'), onClick: closeBoardDialog },
+                            { label: t('draft.pickAnother'), primary: true, onClick: () => { closeBoardDialog(); saveDraftAs(); } },
+                        ],
+                    });
+                    return;
+                }
                 // Copy what the draft holds now (an edit made while the picker was open is in it too).
                 const latest = await src.all();
                 for (const n of Object.keys(latest)) await target.write(n, latest[n].text);

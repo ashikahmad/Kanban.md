@@ -659,7 +659,7 @@
     ok([...document.querySelectorAll('.task-card')].every((c) => !c.draggable), 'cards cannot be dragged');
     for (const id of ['newTaskBtn', 'manageColsBtn', 'housekeepingBtn', 'backlogToggleBtn', 'renameProjectBtn', 'housekeepingBar']) ok(!shown(id), `${id} hidden`);
     // A web board is in the board list, so the menu offers to take it off the list (that writes nothing to the board)
-    eq(document.querySelector('#deleteProjectBtn .mi-label').textContent, t('board.remove'), 'only Remove from list, never Delete');
+    eq(document.querySelector('#deleteProjectBtn .mi-label').textContent, t('board.closeBoard'), 'Close board, never Delete');
     ok(shown('archiveBtn'), 'the archive can still be viewed');
     const withSubtasks = tasks.find((x) => x.subtasks.length);
     showTaskDetail(withSubtasks);
@@ -788,15 +788,23 @@
     ok(document.querySelectorAll('.column-add-btn').length > 0 && [...document.querySelectorAll('.task-card')].every((c) => c.draggable), 'edit controls back');
   });
 
-  await check('web board: the menu asks for an address and refuses a bad one', async () => {
+  await check('web board: the menu asks for an address in an in-app dialog and refuses a bad one there', async () => {
     freshStart();
-    const realPrompt = window.prompt, realAlert = window.alert; let alerted = '', asked = 0;
-    window.alert = (m) => { alerted = m; };
+    const realPrompt = window.prompt, realAlert = window.alert; let native = 0;
+    window.prompt = window.alert = () => { native++; return null; };
     try {
-      window.prompt = () => { asked++; return null; }; openBoardFromUrl();
-      window.prompt = () => { asked++; return 'ftp://example.com/kanban.md'; }; openBoardFromUrl();
+      openBoardFromUrl();
+      ok(boardDialogOpen() && document.activeElement.id === 'boardUrlInput', 'a dialog with the address field focused');
+      eq(submitBoardUrl('  '), false, 'an empty address does nothing');
+      ok(document.getElementById('boardUrlError').hidden, 'and says nothing');
+      eq(submitBoardUrl('ftp://example.com/kanban.md'), false, 'a bad address is refused');
+      eq(document.getElementById('boardUrlError').textContent, t('web.error.invalid'), 'the reason, under the field');
+      ok(boardDialogOpen() && document.getElementById('boardUrlInput').hasAttribute('aria-invalid'), 'the dialog stays open, the field marked');
+      document.getElementById('boardUrlInput').dispatchEvent(new Event('input'));
+      ok(document.getElementById('boardUrlError').hidden, 'typing clears the error');
+      closeBoardDialog();
     } finally { window.prompt = realPrompt; window.alert = realAlert; }
-    eq(asked, 2, 'asked twice'); eq(alerted, t('web.error.invalid'), 'bad address refused');
+    eq(native, 0, 'no browser prompt or alert');
     eq(boardParam(), null, 'stayed on the page');
     ok(shown('openUrlBtn') && document.querySelector('#welcomeScreen .welcome-alt button'), 'menu item and start-screen button');
   });
@@ -906,7 +914,7 @@
     eq(await idbGet(LAST_BOARD_KEY), source.draftId, 'it reopens next time');
     ok((await entry(source.draftId)).open, 'listed as open');
     ok(shown('saveAsBtn') && shown('deleteProjectBtn'), 'Save as and Delete in the menu');
-    eq(document.querySelector('#deleteProjectBtn .mi-label').textContent, t('board.deleteDraft'), 'labelled Delete draft board');
+    eq(document.querySelector('#deleteProjectBtn .mi-label').textContent, t('board.closeBoard'), 'labelled Close board, like the × in the board menu');
     ok(document.getElementById('statusBar').innerText.includes(t('draft.statusText')), 'the status bar says where it is kept');
   });
 
@@ -931,7 +939,10 @@
     const alerts = []; window.alert = (m) => alerts.push(m);
     window.showDirectoryPicker = async () => taken;
     await saveDraftAs();
-    eq(alerts.length, 1, 'refused with a message');
+    eq(alerts.length, 0, 'no browser alert');
+    ok(boardDialogOpen() && document.getElementById('boardDialogTitle').innerText.includes(t('draft.folderHasBoardTitle')), 'refused in an in-app dialog');
+    ok(dialogButton(t('draft.pickAnother')), 'which offers another folder');
+    closeBoardDialog();
     eq(source.kind, 'draft', 'still on the draft');
     const empty = H.makeDir({});
     window.showDirectoryPicker = async () => empty.handle;
@@ -945,7 +956,7 @@
     eq(await idbGet(LAST_BOARD_KEY), source.boardId, 'the folder reopens next time');
     ok(boardDialogOpen() && document.getElementById('boardDialogBody').innerText.includes(empty.handle.name), 'a done step names the folder');
     closeBoardDialog();
-    eq(document.querySelector('#deleteProjectBtn .mi-label').textContent, t('board.remove'), 'a folder offers Remove from list');
+    eq(document.querySelector('#deleteProjectBtn .mi-label').textContent, t('board.closeBoard'), 'a folder offers Close board');
   });
 
   await check('a folder with no title shows as Untitled; an old custom name is written into # title once', async () => {
@@ -1026,11 +1037,52 @@
     await newUntitledBoard({ quiet: true });
     const id = source.draftId;
     confirmDeleteBoard();
-    ok(boardDialogOpen(), 'a confirm dialog');
+    ok(boardDialogOpen() && document.getElementById('boardDialogBody').innerText.includes(t('board.deleteTextEmpty')), 'an empty draft says nothing is lost');
+    ok(!dialogButton(t('board.saveFirst')), 'and offers no Save as first');
+    closeBoardDialog();
+    tasks.push({ id: 'TASK-001', title: 'One', status: 'todo', subtasks: [], tags: [] }); // counted, not saved
+    confirmDeleteBoard();
+    ok(document.getElementById('boardDialogBody').innerText.includes(t('board.deleteTextOne')), 'one task, said in the singular');
     ok(dialogButton(t('board.saveFirst')), 'offers Save as first');
     await deleteBoard(id);
     ok(!(await entry(id)), 'deleted');
     ok(source && source.draftId !== id, 'another board is open');
+  });
+
+  await check('dialogs say Cancel, not the web confirm\'s Don\'t open', async () => {
+    openRenameDialog();
+    ok(dialogButton(t('web.cancel')) && t('web.cancel') !== t('web.dontOpen'), 'Rename has Cancel');
+    closeBoardDialog();
+  });
+
+  await check('☰ Close board closes like the ×; Open recent rows forget, a draft only after asking', async () => {
+    await newUntitledBoard({ quiet: true });
+    const a = source.boardId;
+    await newUntitledBoard({ quiet: true });
+    const b = source.boardId;
+    closeCurrentBoard();
+    await settle(); await settle();
+    ok(!(await entry(b)).open && source.boardId !== b, 'the board closed and another opened');
+    renderRecentMenu();
+    const trash = document.querySelector(`#recentMenu .bm-forget[onclick*="${b}"]`);
+    ok(trash && trash.getAttribute('aria-label') === t('board.forgetDraft', { name: boardName(await entry(b)) }), 'a closed draft has a labelled trash icon');
+    forgetBoardEntry(b);
+    ok(boardDialogOpen() && dialogButton(t('board.deleteConfirm')), 'a draft asks before it goes');
+    ok(!dialogButton(t('board.saveFirst')), 'a closed draft offers no Save as first');
+    eq(document.activeElement && document.activeElement.textContent, t('web.cancel'), 'focus on the safe choice');
+    await deleteBoard(b);
+    ok(!(await entry(b)), 'the draft is deleted');
+    await updateBoards((l) => { l.push({ id: 'webforget', kind: 'web', href: 'https://example.com/kanban.md', name: 'example.com', open: false, lastAccessed: 1 }); });
+    await refreshBoardList();
+    renderRecentMenu();
+    ok(document.querySelector('#recentMenu .bm-clear'), 'Clear recent shows when a folder or web board is listed');
+    forgetBoardEntry('webforget');
+    await settle(); await settle();
+    ok(!boardDialogOpen(), 'a web board goes without asking');
+    ok(!(await entry('webforget')), 'and is forgotten');
+    renderRecentMenu();
+    ok(!document.querySelector('#recentMenu .bm-clear'), 'no Clear recent with nothing to clear');
+    if (source.boardId !== a) await pickBoard(a);
   });
 
   await check('the old recent projects and drafts lists are moved into the board list once', async () => {
