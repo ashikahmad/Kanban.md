@@ -118,6 +118,7 @@
 
             renderFormSubtasks();
             renderBlockedByField();
+            syncDateEmpty(form);
             modal.classList.add('active');
             snapshotTaskForm(); // Esc closes the form only while it still holds this (13a-keyboard.js)
             // Ready to type: the title has focus, and when editing the caret goes after the existing title
@@ -125,6 +126,14 @@
             titleInput.focus();
             titleInput.setSelectionRange(titleInput.value.length, titleInput.value.length);
         }
+
+        // Mark empty date fields so their dd/mm/yyyy mask is drawn in the placeholder color (01-base.css).
+        // Setting .value from code fires no event, so the form calls this after filling or resetting.
+        function syncDateEmpty(root) {
+            (root || document).querySelectorAll('input[type="date"]').forEach(el => el.classList.toggle('is-empty', !el.value));
+        }
+        document.addEventListener('input', e => { if (e.target.matches?.('input[type="date"]')) syncDateEmpty(e.target.parentNode); });
+        document.addEventListener('reset', e => setTimeout(() => syncDateEmpty(e.target)), true);
 
         function closeTaskModal() {
             document.getElementById('newTaskModal').classList.remove('active');

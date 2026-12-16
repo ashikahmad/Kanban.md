@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed: empty date fields look empty
+
+- In the task form, a date field with no date shows its dd/mm/yyyy hint in the faint placeholder color, like the other fields' hints, instead of in full text color. A field with a date keeps the normal color.
+
 ### Changed: filtering and search ease the board into place
 
 - Picking or clearing a filter, or typing in the search, no longer makes the board jump. Cards that stay slide to their new spots, cards that no longer match fade out where they were, and cards that come back fade in. The motion is short and quiet (under a fifth of a second).
