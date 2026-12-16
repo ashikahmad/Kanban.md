@@ -17,6 +17,6 @@
 **Tags**: #docs  
 
 **Notes**:
-**Result**:
+#### Result
 Two levels, generated from the folder structure. Decision recorded in docs/decisions/navigation.md.
 

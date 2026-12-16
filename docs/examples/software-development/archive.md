@@ -19,6 +19,6 @@
 What to check first when the success rate drops.
 
 **Notes**:
-**Result**:
+#### Result
 Lives in docs/runbooks/payment-failures.md and is linked from the alert.
 

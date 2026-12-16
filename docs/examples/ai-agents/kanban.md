@@ -57,7 +57,7 @@ Links and code blocks fall below 4.5:1 in dark mode.
 - [x] Re-run the contrast check
 
 **Notes**:
-**Result**:
+#### Result
 Three tokens changed in styles/tokens.css. All pairs now pass 4.5:1. Checked with tools/contrast.mjs. Needs a human look at the code block colours.
 
 ### TASK-003 | Rewrite the API overview page
@@ -104,6 +104,6 @@ The route list is generated, so wait for the search work to land.
 The link checker reported 41 broken links after the restructure.
 
 **Notes**:
-**Result**:
+#### Result
 38 links fixed, 3 removed because the pages are gone. Added tools/check-links.mjs to the deploy. Commit: "Fix internal links after restructure (TASK-006)", which also moved this task to done.
 

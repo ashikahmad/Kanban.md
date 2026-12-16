@@ -6,7 +6,7 @@
 
 - In a task's notes, `#### Heading` starts a subsection and `##### Heading` a part inside it. The task view shows them as headings. The task itself is `###` in `kanban.md`, so the file reads as one outline in any Markdown editor too.
 - `#`, `##` and `###` lines in notes stay plain text in the app: in the file they would look like a column or a task of their own.
-- The Notes hint, the file-format doc and the guide for AI agents now use `#### Result` style headings. Older notes with bold labels (`**Result**:`) show as before; nothing is rewritten.
+- The Notes hint, the file-format doc, the guide for AI agents and the example boards now use `#### Result` style headings. Older notes with bold labels (`**Result**:`) show as before; nothing is rewritten.
 
 ### Fixed: task form polish
 
