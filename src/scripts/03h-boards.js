@@ -28,6 +28,8 @@
         const PLUS_ICON = svgIcon('<path d="M8 3v10M3 8h10"/>');
         const warnIcon = (body, label) => `<svg class="ic ic-warn" viewBox="0 0 16 16" role="img" aria-label="${escapeHtml(label)}"><title>${escapeHtml(label)}</title>${body}</svg>`;
         const PERM_ICON = () => warnIcon('<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>', t('board.needsPerm'));
+        const TRASH_ICON = svgIcon('<path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.5 8.5h5l.5-8.5"/>', ' style="width:13px;height:13px"');
+        const FOLDER_WARN_ICON = () => warnIcon('<path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/><path d="M8 8.2v2.6M8 12.2h.01"/>', t('draft.folderHasBoardTitle'));
         const LOST_ICON = () => warnIcon('<path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/><path d="M8 8.2v2.6M8 12.2h.01"/>', t('board.pickAgain'));
 
         // A title worth showing: not empty and not the generator's placeholder.
@@ -215,13 +217,17 @@
             btn.title = name;
         }
 
-        function boardRowHtml(b, { closable, when } = {}) {
-            const current = source && source.boardId === b.id;
+        function boardRowHtml(b, { closable, forget, when } = {}) {
+            const current = !!source && (b.kind === 'service' ? source.kind === 'service' : source.boardId === b.id);
             const name = current ? currentBoardName() : boardName(b);
             const pick = b.kind === 'service' ? 'backToServiceBoard()' : `pickBoard('${escapeHtml(b.id)}')`;
             const item = `<button type="button" class="menu-item bm-item${current ? ' is-current' : ''}" onclick="closeMenus(); ${pick}"${current ? ' aria-current="true"' : ''}>${boardIcon(b.kind)}
                 <span class="bm-text"><span class="bm-name"><span class="bm-name-text">${escapeHtml(name)}</span>${boardStatusIcon(b)}</span><span class="bm-sub">${escapeHtml(boardSub(b))}</span></span>
                 ${when ? `<span class="bm-when">${escapeHtml(agoText(b.lastAccessed || 0))}</span>` : ''}</button>`;
+            if (forget) { // Open recent: a trash icon forgets the entry (a draft asks first: forgetting it deletes it)
+                const label = t(b.kind === 'draft' ? 'board.forgetDraft' : 'board.forget', { name });
+                return `<div class="bm-row">${item}<button type="button" class="btn btn-ghost btn-icon bm-close bm-forget" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}" onclick="forgetBoardEntry('${escapeHtml(b.id)}')">${TRASH_ICON}</button></div>`;
+            }
             if (!closable) return item;
             return `<div class="bm-row">${item}<button type="button" class="btn btn-ghost btn-icon bm-close" aria-label="${escapeHtml(t('board.close', { name }))}" title="${escapeHtml(t('board.closeHint'))}" onclick="closeBoardEntry('${escapeHtml(b.id)}')">${CLOSE_ICON}</button></div>`;
         }
@@ -237,7 +243,7 @@
             menu.innerHTML = `<div class="menu-group">${escapeHtml(t('board.openBoards'))}</div>${rows.join('')}
                 <div class="menu-sep"></div>
                 <button type="button" class="menu-item bm-new" onclick="closeMenus(); newUntitledBoard()">${PLUS_ICON}<span class="mi-label">${escapeHtml(t('draft.new'))}</span></button>
-                <button type="button" class="menu-item" onclick="closeMenus(); pickFolder()">${FOLDER_ICON}<span class="mi-label">${escapeHtml(t(canEdit ? 'header.folder' : 'header.folderReadOnly'))}</span></button>
+                <button type="button" class="menu-item" onclick="closeMenus(); pickFolder()">${FOLDER_ICON}<span class="mi-label">${escapeHtml(t(!canEdit ? 'header.folderReadOnly' : svc ? 'header.folderAnother' : 'header.folder'))}</span></button>
                 <button type="button" class="menu-item" onclick="closeMenus(); openBoardFromUrl()">${WEB_ICON}<span class="mi-label">${escapeHtml(t('header.openUrl'))}</span></button>
                 <p class="bm-hint">${escapeHtml(t('board.hint'))}</p>`;
         }
@@ -248,8 +254,10 @@
             if (label) label.textContent = t('board.recent');
             if (!menu) return;
             const closed = boardList.filter((b) => !b.open).sort(byRecent);
-            menu.innerHTML = (closed.length ? closed.map((b) => boardRowHtml(b, { when: true })).join('') : `<p class="bm-hint">${escapeHtml(t('board.recentEmpty'))}</p>`)
-                + `<div class="menu-sep"></div><button type="button" class="menu-item bm-clear" onclick="clearRecentBoards()"><span class="mi-label">${escapeHtml(t('board.clearRecent'))}</span></button>`;
+            // Clear recent only when it would clear something: drafts are never cleared, so a list of drafts alone has none.
+            const clearable = closed.some((b) => b.kind !== 'draft');
+            menu.innerHTML = (closed.length ? closed.map((b) => boardRowHtml(b, { when: true, forget: true })).join('') : `<p class="bm-hint">${escapeHtml(t('board.recentEmpty'))}</p>`)
+                + (clearable ? `<div class="menu-sep"></div><button type="button" class="menu-item bm-clear" onclick="clearRecentBoards()"><span class="mi-label">${escapeHtml(t('board.clearRecent'))}</span></button>` : '');
         }
 
         // ☰ items that act on the open board.
@@ -260,22 +268,72 @@
             rename.style.display = boardLoaded() && source.writable ? '' : 'none';
             rename.querySelector('.mi-label').textContent = t('board.rename');
             rename.title = t('board.rename');
-            del.style.display = source && source.boardId ? '' : 'none';
-            const label = t(openDraftId() ? 'board.deleteDraft' : 'board.remove');
-            del.querySelector('.mi-label').textContent = label;
-            del.title = label;
+            del.style.display = source && source.boardId ? '' : 'none'; // "Close board": the same as the × in the board menu
+            del.querySelector('.mi-label').textContent = t('board.closeBoard');
+            del.title = t('board.closeHint');
         }
 
-        function toggleBoardMenu(event) { togglePopover('boardMenu', 'boardMenuBtn', event); }
+        function toggleBoardMenu(event) {
+            togglePopover('boardMenu', 'boardMenuBtn', event);
+            fitPopover(document.getElementById('boardMenu'));
+        }
+
+        // Keep an open popover inside the window: the switcher moves around as the header wraps on narrow screens,
+        // so the menu starts under its button and shifts sideways only as far as it must.
+        function fitPopover(menu) {
+            menu.style.translate = '';
+            if (!menu.classList.contains('open')) return;
+            const r = menu.getBoundingClientRect(), margin = 12, vw = document.documentElement.clientWidth;
+            const shift = r.right > vw - margin ? vw - margin - r.right : 0;
+            const dx = r.left + shift < margin ? margin - r.left : shift;
+            if (dx) menu.style.translate = `${Math.round(dx)}px 0`;
+        }
 
         function toggleRecentMenu(event) {
             event.stopPropagation();
-            const menu = document.getElementById('recentMenu');
-            const open = !menu.classList.contains('open');
-            menu.classList.toggle('open', open);
+            clearTimeout(recentHoverTimer);
+            setRecentMenu(!document.getElementById('recentMenu').classList.contains('open'));
+        }
+        function setRecentMenu(open) {
+            document.getElementById('recentMenu').classList.toggle('open', open);
             document.getElementById('recentBtn').setAttribute('aria-expanded', String(open));
             document.getElementById('recentBtn').classList.toggle('is-on', open);
         }
+
+        // Like a native menu, Open recent opens on hover with a mouse, after a short pause so passing over it does
+        // nothing. Leaving it closes it only after a grace period, so the pointer can cut diagonally across the
+        // items below to reach the submenu. Click, tap and the arrow keys work as well.
+        let recentHoverTimer = 0;
+        (function recentHover() {
+            const wrap = document.getElementById('recentBtn').parentElement;
+            const mouse = (e) => e.pointerType === 'mouse';
+            wrap.addEventListener('pointerenter', (e) => {
+                if (!mouse(e)) return;
+                clearTimeout(recentHoverTimer);
+                recentHoverTimer = setTimeout(() => setRecentMenu(true), 150);
+            });
+            wrap.addEventListener('pointerleave', (e) => {
+                if (!mouse(e)) return;
+                clearTimeout(recentHoverTimer);
+                recentHoverTimer = setTimeout(() => setRecentMenu(false), 300);
+            });
+            // Another item of the menu under the pointer: that is where the user went, so close at once.
+            document.getElementById('moreMenu').addEventListener('pointerover', (e) => {
+                if (!mouse(e) || wrap.contains(e.target) || !e.target.closest('.menu-item, .menu-row')) return;
+                clearTimeout(recentHoverTimer);
+                recentHoverTimer = setTimeout(() => setRecentMenu(false), 300);
+            });
+            wrap.addEventListener('keydown', (e) => {
+                const inSub = e.target.closest('#recentMenu');
+                if (e.key === 'ArrowRight' && e.target.id === 'recentBtn') {
+                    e.preventDefault(); setRecentMenu(true);
+                    document.querySelector('#recentMenu button')?.focus();
+                } else if ((e.key === 'ArrowLeft' || e.key === 'Escape') && inSub) {
+                    e.preventDefault(); e.stopPropagation(); setRecentMenu(false);
+                    document.getElementById('recentBtn').focus();
+                }
+            });
+        })();
 
         // ---- opening and closing ----
         async function pickBoard(id) {
@@ -379,28 +437,48 @@
             showNotification(t('board.recentCleared'), 'success');
         }
 
-        // ☰ "Delete draft board" / "Remove from list" for the open board.
-        function confirmDeleteBoard() {
-            const id = source && source.boardId;
-            if (!id) return;
-            const name = currentBoardName();
-            const isDraft = !!openDraftId();
+        // ☰ "Close board": the same as the × of its row in the board menu.
+        function closeCurrentBoard() {
+            if (source && source.boardId) closeBoardEntry(source.boardId);
+        }
+
+        // The trash icon of an Open recent row. A folder or web board is only forgotten (its files stay), so it goes at
+        // once; a draft exists nowhere else, so forgetting it deletes it, and that asks first.
+        function forgetBoardEntry(id) {
+            const b = boardList.find((x) => x.id === id);
+            if (!b) return;
+            if (b.kind === 'draft') { closeMenus(); confirmDeleteBoard(id); }
+            else deleteBoard(id);
+        }
+
+        // Delete a draft (the open one by default) after asking. The open draft can be saved first, and the dialog
+        // says how many tasks go with it; a closed draft is not loaded, so its dialog says so without a count.
+        function confirmDeleteBoard(id = openDraftId()) {
+            const b = boardList.find((x) => x.id === id);
+            if (!b || b.kind !== 'draft') return;
+            const isOpen = !!source && source.boardId === id;
+            const name = isOpen ? currentBoardName() : boardName(b);
+            const count = isOpen ? tasks.length + archivedTasks.length : -1;
+            const text = count < 0 ? t('board.deleteTextClosed') : count === 0 ? t('board.deleteTextEmpty') : count === 1 ? t('board.deleteTextOne') : t('board.deleteText', { count });
             showBoardDialog({
-                label: t(isDraft ? 'board.deleteTitle' : 'board.removeTitle', { name }),
-                title: t(isDraft ? 'board.deleteTitle' : 'board.removeTitle', { name }),
-                body: `<p>${escapeHtml(isDraft ? t('board.deleteText', { count: tasks.length + archivedTasks.length }) : t('board.removeText'))}</p>`,
+                label: t('board.deleteTitle', { name }),
+                title: t('board.deleteTitle', { name }),
+                closable: true,
+                body: `<p>${escapeHtml(text)}</p>`,
                 actions: [
-                    { label: t('web.cancel'), onClick: closeBoardDialog },
-                    ...(isDraft ? [{ label: t('board.saveFirst'), onClick: () => { closeBoardDialog(); openSaveAsDialog(); } }] : []),
-                    { label: t(isDraft ? 'board.deleteConfirm' : 'board.removeConfirm'), danger: true, onClick: () => deleteBoard(id) },
+                    // the way out on the left, as in every dialog; the primary spot goes to the safe choice
+                    { label: t('board.deleteConfirm'), danger: true, start: true, onClick: () => deleteBoard(id) },
+                    { label: t('web.cancel'), primary: count <= 0, onClick: closeBoardDialog },
+                    ...(count > 0 ? [{ label: t('board.saveFirst'), primary: true, onClick: () => { closeBoardDialog(); openSaveAsDialog(); } }] : []),
                 ],
             });
         }
 
         async function deleteBoard(id) {
             closeBoardDialog();
-            const name = source && source.boardId === id ? currentBoardName() : '';
-            const wasDraft = !!(source && source.boardId === id && source.kind === 'draft');
+            const b = boardList.find((x) => x.id === id);
+            const name = source && source.boardId === id ? currentBoardName() : b ? boardName(b) : '';
+            const wasDraft = !!b && b.kind === 'draft';
             await persistChain;
             try {
                 if (wasDraft) await deleteDraft(id);
@@ -412,7 +490,7 @@
             }
             if (source && source.boardId === id) { useSource(null); await openNextBoard(id); }
             await updateProjectSelector();
-            showNotification(t(wasDraft ? 'board.deleted' : 'board.removed', { name }), 'success');
+            showNotification(t(wasDraft ? 'board.deleted' : 'board.forgotten', { name }), 'success');
         }
 
         // ---- names from the # title ----

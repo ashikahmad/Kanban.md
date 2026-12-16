@@ -79,8 +79,8 @@
             --c-hover: rgba(255, 255, 255, 0.05);
             --c-fill: rgba(148, 163, 184, 0.16);
             --c-border: #252A33;
-            --c-slot: rgba(0, 0, 0, 0.22);
-            --c-slot-inset: rgba(0, 0, 0, 0.22);
+            --c-slot: rgba(0, 0, 0, 0.36);
+            --c-slot-inset: rgba(0, 0, 0, 0.3);
             --c-border-strong: #343B47;
             --c-text: #E8EAEE;
             --c-muted: #A0A8B5;

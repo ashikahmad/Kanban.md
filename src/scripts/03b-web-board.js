@@ -21,18 +21,48 @@
             await updateProjectSelector();
         }
 
-        // Burger menu / start screen: ask for an address, then load the page with ?board= so it opens the way a
-        // shared link does (another site still asks first). Back returns to the previous board.
+        // Burger menu, board menu, start screen: ask for an address in the app's own dialog, then load the page with
+        // ?board= so it opens the way a shared link does (another site still asks first). Back returns to the previous board.
         function openBoardFromUrl() {
+            closeMenus();
             const current = source && source.kind === 'web' ? source.href : '';
-            const text = prompt(t('prompt.boardUrl'), current);
-            if (text === null || !text.trim()) return;
+            showBoardDialog({
+                label: t('web.askTitle'),
+                title: t('web.askTitle'),
+                closable: true,
+                body: `<label class="field"><span>${escapeHtml(t('web.askLabel'))}</span><input type="url" id="boardUrlInput" value="${escapeHtml(current)}" placeholder="https://example.com/team/kanban.md" autocomplete="url" spellcheck="false" aria-describedby="boardUrlHint boardUrlError"></label>
+                       <p class="bd-hint" id="boardUrlHint">${escapeHtml(t('web.askHint'))}</p>
+                       <p class="bd-error" id="boardUrlError" role="alert" hidden></p>`,
+                actions: [
+                    { label: t('web.cancel'), onClick: closeBoardDialog },
+                    { label: t('web.askOpen'), primary: true, onClick: () => submitBoardUrl(document.getElementById('boardUrlInput').value) },
+                ],
+                focus: 'boardUrlInput',
+            });
+            document.getElementById('boardUrlInput').addEventListener('input', () => showBoardUrlError(''));
+        }
+
+        function showBoardUrlError(text) {
+            const el = document.getElementById('boardUrlError');
+            const input = document.getElementById('boardUrlInput');
+            if (!el || !input) return;
+            el.textContent = text;
+            el.hidden = !text;
+            input.toggleAttribute('aria-invalid', !!text);
+        }
+
+        // Returns false when the address was refused (the dialog stays open with the reason under the field).
+        function submitBoardUrl(text) {
+            text = (text || '').trim();
+            if (!text) { document.getElementById('boardUrlInput')?.focus(); return false; }
             const place = resolveBoardUrl(text, location.href);
-            if (!place) { alert(t('web.error.invalid')); return; }
+            if (!place) { showBoardUrlError(t('web.error.invalid')); document.getElementById('boardUrlInput')?.focus(); return false; }
+            closeBoardDialog();
             const url = new URL(location.href);
             url.search = '';
             url.searchParams.set('board', place.href);
             location.assign(url.href);
+            return true;
         }
 
         async function openWebBoard(place) {
@@ -126,7 +156,7 @@
                         ${where}
                         <p class="web-gate-text">${escapeHtml(t('web.confirmText', { host }))}</p>
                         <div class="web-gate-actions">
-                            <button class="btn btn-secondary" onclick="cancelWebBoard()">${escapeHtml(t('web.cancel'))}</button>
+                            <button class="btn btn-secondary" onclick="cancelWebBoard()">${escapeHtml(t('web.dontOpen'))}</button>
                             <button class="btn btn-primary" id="webGateOpen" onclick="confirmWebBoard()">${escapeHtml(t('web.confirmOpen'))}</button>
                         </div>
                     </div>
