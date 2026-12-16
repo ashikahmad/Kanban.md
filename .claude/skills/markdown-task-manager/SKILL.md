@@ -21,8 +21,8 @@ For each piece of work:
    (first column or backlog), not extra scope.
 2. Move it to in-progress when you start (Started is set for you). Tick subtasks as you go. add_note for
    decisions and, if you stop midway, for where you stopped.
-3. When done: add a Result note (what was done, the files, how it was tested; link the doc for anything
-   lasting), then move it to done (Finished is set for you).
+3. When done: add a note headed "#### Result" (what was done, the files, how it was tested; link the doc for
+   anything lasting), then move it to done (Finished is set for you). Headings in notes: #### and ##### only.
 4. Commit with TASK-NNN in the message and the board change in the same commit (move the task to done before
    committing). Commit only when asked. A forgotten board update can go in a follow-up commit.
 

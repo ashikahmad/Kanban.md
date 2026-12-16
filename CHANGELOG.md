@@ -15,6 +15,25 @@
 - The keyboard shortcuts dialog uses one key column for every section, so descriptions no longer wrap.
 - Save as and Allow edit in the status bar read as actions. In dark mode the drop slot sits a shade darker, so it no longer looks like a blank card.
 
+### Added: headings in notes that keep the file's outline
+
+- In a task's notes, `#### Heading` starts a subsection and `##### Heading` a part inside it. The task view shows them as headings. The task itself is `###` in `kanban.md`, so the file reads as one outline in any Markdown editor too.
+- `#`, `##` and `###` lines in notes stay plain text in the app: in the file they would look like a column or a task of their own.
+- The Notes hint, the file-format doc, the guide for AI agents and the example boards now use `#### Result` style headings. Older notes with bold labels (`**Result**:`) show as before; nothing is rewritten.
+
+### Fixed: task form polish
+
+- In the task form, a date field with no date shows its dd/mm/yyyy hint in the faint placeholder color, like the other fields' hints, instead of in full text color. A field with a date keeps the normal color.
+- The date fields' calendar icon is drawn in the same muted style as the dropdown chevrons and lines up with them, so it no longer sits with extra space on its right.
+- **Blocked by** shows the same chevron as the other dropdowns, in the same spot, instead of the browser's small black triangle.
+- **Blocked by** suggests tasks only once you have typed two characters, so clicking into it on a big board no longer opens a long list of every task. The hint under the field says so. Typing a single id digit and pressing Enter still adds that task.
+- Pressing Enter in **Blocked by** no longer adds the same task twice.
+- Button labels (Cancel, + Add, Create, the Tags / Category / User / Priority filters, the language picker in ☰ and the rest) sit on the button's vertical center. Most system fonts drew them a pixel or two high; the app now measures the font once at start and evens it out.
+- The fourth date field no longer pokes out of the form's right edge when the form is narrow.
+- In dropdowns (Column, Priority and the like), the selected option shows a check at its right edge, so it stays clear while you hover another row.
+- In the board switcher, the hover and current-board highlight covers the whole row, × included, instead of stopping short of it.
+- **Description** and **Notes** both end with a quiet *Basic Markdown* line (the app reads a subset, not all of Markdown). Hover it, tab to it, or tap it to see what is supported, every example written as you would type it: `**bold**`, `*italic*`, `` `code` ``, `- lists`, `[links](url)`, and for Notes `**Subsections**:`. Description has always shown Markdown on the card and in the task view, but the form never said so.
+
 ### Changed: filtering and search ease the board into place
 
 - Picking or clearing a filter, or typing in the search, no longer makes the board jump. Cards that stay slide to their new spots, cards that no longer match fade out where they were, and cards that come back fade in. The motion is short and quiet (under a fifth of a second).

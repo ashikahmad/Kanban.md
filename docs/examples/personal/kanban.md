@@ -96,6 +96,6 @@ A page that stores recipes and builds a shopping list from the ones I pick.
 **Finished**: 2026-10-19  
 
 **Notes**:
-**Result**:
+#### Result
 58 minutes, on the river path. Next goal: under 55.
 

@@ -834,6 +834,53 @@
     ok(shown('openUrlBtn') && document.querySelector('#welcomeScreen .welcome-alt button'), 'menu item and start-screen button');
   });
 
+  await check('board rows with a × carry their highlight on the whole row, × included', async () => {
+    renderBoardMenu();
+    const row = document.querySelector('#boardMenu .bm-row');
+    ok(row, 'an open board row with a ×');
+    const clear = (el) => ['rgba(0, 0, 0, 0)', 'transparent'].includes(getComputedStyle(el).backgroundColor);
+    ok(clear(row.querySelector('.bm-item')), 'the item itself draws no background');
+    const cur = document.querySelector('#boardMenu .bm-row:has(.is-current)');
+    if (cur) ok(!clear(cur), 'the current board row is highlighted as a whole');
+    const r = row.getBoundingClientRect(), x = row.querySelector('.bm-close').getBoundingClientRect();
+    ok(x.left >= r.left && x.right <= r.right && x.top >= r.top && x.bottom <= r.bottom, 'the × sits inside the row');
+  });
+
+  await check('button-sized labels (Cancel, filters, the language picker) sit centered on their capitals', async () => {
+    const off = (el) => {
+      const cs = getComputedStyle(el);
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+      const cap = ctx.measureText('H').actualBoundingBoxAscent * parseFloat(cs.fontSize) / 100;
+      const i = document.createElement('i'); i.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+      el.appendChild(i); const base = i.getBoundingClientRect().top; i.remove();
+      const host = el.closest('button').getBoundingClientRect();
+      return (host.top + host.height / 2) - (base - cap / 2);
+    };
+    const menu = document.getElementById('moreMenu'); menu.classList.add('open');
+    const probe = document.createElement('button'); probe.className = 'btn btn-secondary'; probe.innerHTML = '<span>Cancel</span>';
+    document.body.appendChild(probe);
+    try {
+      const labels = { button: probe.querySelector('span'), filter: document.querySelector('.fbtn .flabel'), language: document.querySelector('#languageSelector ~ .dd-trigger > span') };
+      const out = {};
+      for (const [k, el] of Object.entries(labels)) { ok(el, `${k} label`); if (el.closest('button').offsetParent === null && k === 'filter') continue; out[k] = +off(el).toFixed(2); ok(Math.abs(out[k]) <= 0.5, `${k} label off center by ${out[k]}px`); }
+      return JSON.stringify(out);
+    } finally { probe.remove(); menu.classList.remove('open'); }
+  });
+
+  await check('a dropdown marks its selected option with a trailing check, and only that one', async () => {
+    ddSetOptions('taskPriority', [{ value: '', label: 'None' }, { value: 'High', label: 'High' }, { value: 'Low', label: 'Low' }]);
+    ddSetValue('taskPriority', 'High', true);
+    const opts = [...ddRoot('taskPriority').querySelectorAll('.dd-menu .dd-opt')];
+    const marked = opts.filter((o) => { const a = getComputedStyle(o, '::after'); return a.content !== 'none' && a.content !== 'normal'; });
+    eq(marked.map((o) => o.dataset.value), ['High'], 'only the selected option has the check');
+    const a = getComputedStyle(marked[0], '::after');
+    ok(a.marginLeft !== '0px' && a.width === '14px', `check sits at the trailing edge (${a.marginLeft}, ${a.width})`);
+    ddSetValue('taskPriority', 'Low', true);
+    eq(opts.filter((o) => getComputedStyle(o, '::after').content !== 'none').map((o) => o.dataset.value), ['Low'], 'the check follows the value');
+    ddSetValue('taskPriority', '', true);
+  });
+
   await check('board text cannot inject HTML through a code block label; links open safely', async () => {
     const html = markdownToHtml('```<img src=x onerror=alert(1)>\ncode\n```\n[site](https://example.com)');
     ok(!/<img/i.test(html), 'label escaped');

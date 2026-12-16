@@ -17,6 +17,10 @@
         .btn {
             height: var(--control-h);
             padding: 0 var(--s-3);
+            /* Moves the label by --btn-nudge so capitals, not the font box, are centered (00-theme.js). Padding on one
+               side shifts flex-centered content by half of it, hence the 2. */
+            padding-top: max(0px, calc(var(--btn-nudge, 0) * 2em));
+            padding-bottom: max(0px, calc(var(--btn-nudge, 0) * -2em));
             border: 1px solid transparent;
             border-radius: var(--r-sm);
             font: inherit;
@@ -66,6 +70,15 @@
         }
         textarea { height: auto; padding: var(--s-2) var(--s-3); resize: vertical; line-height: 1.5; }
         input::placeholder, textarea::placeholder { color: var(--c-faint); }
+        /* An empty date field shows the browser's dd/mm/yyyy mask: give it the placeholder color.
+           .is-empty is kept in step with the value by syncDateEmpty() (07-columns-form.js). */
+        input[type="date"].is-empty:not(:focus) { color: var(--c-faint); }
+        /* The calendar button is drawn like the select chevron: muted, same stroke, and a fixed 16px box with no
+           browser padding, so its right edge lines up with the chevrons above and mirrors the text inset on the left */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            width: 16px; height: 16px; padding: 0; margin: 0 0 0 var(--s-2);
+            background: var(--cal) no-repeat center / 16px; cursor: pointer;
+        }
         input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c-accent); box-shadow: 0 0 0 3px var(--c-accent-soft); }
         label { font-size: var(--fs-sm); font-weight: 500; color: var(--c-muted); }
         small { font-size: var(--fs-xs); color: var(--c-faint); }
@@ -116,6 +129,11 @@
         .dd-opt:hover, .dd-opt:focus { background: var(--c-hover); }
         .dd-opt:focus-visible { background: var(--c-fill); outline: none; }
         .dd-opt[aria-selected="true"] { font-weight: 600; }
+        /* The selected option also carries a check at its trailing edge, so it stays clear while another row is hovered */
+        .dd-opt[aria-selected="true"]::after {
+            content: ""; flex: none; width: 14px; height: 14px; margin-left: auto; background: var(--c-accent);
+            -webkit-mask: var(--check-mask) center / contain no-repeat; mask: var(--check-mask) center / contain no-repeat;
+        }
         .dd .prio { cursor: inherit; }
         .dd-compact { min-width: 120px; }
         .dd-compact .dd-trigger { height: 28px; font-size: var(--fs-sm); }
@@ -135,6 +153,7 @@
         }
         .fbtn:hover { background: var(--c-hover); color: var(--c-text); }
         .fbtn .chev { width: 12px; height: 12px; color: var(--c-faint); }
+        .fbtn .flabel, .dd-compact .dd-trigger > span:not(.prio) { position: relative; top: calc(var(--btn-nudge, 0) * 1em); } /* same size as .btn labels: center their capitals the same way; icons stay put */
         .fcount { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--c-accent); color: var(--c-on-accent); font-size: var(--fs-xs); line-height: 16px; text-align: center; }
         .fcount:empty { display: none; }
         .fdrop.active .fbtn { border-color: var(--c-accent); background: var(--c-accent-soft); color: var(--c-accent); }

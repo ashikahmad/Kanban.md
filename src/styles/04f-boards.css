@@ -5,8 +5,12 @@
 .board-trigger-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .board-menu { top: calc(100% + var(--s-2)); left: 0; width: 360px; max-width: calc(100vw - 2 * var(--s-3)); padding: var(--s-1); max-height: min(70vh, 560px); overflow-y: auto; }
 .menu-group { padding: var(--s-2) var(--s-3) var(--s-1); font-size: var(--fs-xs); font-weight: 600; color: var(--c-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.bm-row { display: flex; align-items: center; gap: 2px; }
+/* A row with a × (or trash) button: the row carries the hover and current highlight, so the button sits inside it */
+.bm-row { display: flex; align-items: center; gap: 2px; padding-right: var(--s-1); border-radius: var(--r-sm); }
 .bm-row .bm-item { flex: 1 1 auto; min-width: 0; }
+.bm-row .bm-item, .bm-row .bm-item:hover, .bm-row .bm-item.is-current { background: none; }
+.bm-row:hover { background: var(--c-hover); }
+.bm-row:has(.bm-item.is-current) { background: var(--c-accent-soft); }
 .bm-item { height: auto; min-height: 40px; padding-top: var(--s-1); padding-bottom: var(--s-1); }
 .bm-item.is-current { background: var(--c-accent-soft); }
 .bm-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }

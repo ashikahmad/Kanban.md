@@ -121,6 +121,6 @@ Integration tests run serially. Shard them and cache the dependency install.
 KWD and BHD amounts were rounded to two decimals.
 
 **Notes**:
-**Result**:
+#### Result
 Amounts are stored in minor units with a per-currency exponent. Tests cover every ISO 4217 exponent. See docs/money.md.
 
