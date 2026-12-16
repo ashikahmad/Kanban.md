@@ -148,6 +148,7 @@
         }
         .fbtn:hover { background: var(--c-hover); color: var(--c-text); }
         .fbtn .chev { width: 12px; height: 12px; color: var(--c-faint); }
+        .fbtn .flabel { position: relative; top: calc(var(--btn-nudge, 0) * 1em); } /* center the capitals like .btn, chevron stays put */
         .fcount { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--c-accent); color: var(--c-on-accent); font-size: var(--fs-xs); line-height: 16px; text-align: center; }
         .fcount:empty { display: none; }
         .fdrop.active .fbtn { border-color: var(--c-accent); background: var(--c-accent-soft); color: var(--c-accent); }
