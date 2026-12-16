@@ -22,7 +22,7 @@
 .bm-hint { margin: var(--s-1) var(--s-3) var(--s-2); font-size: var(--fs-xs); line-height: 1.45; color: var(--c-faint); }
 .ic.ic-warn { color: var(--c-warn); width: 13px; height: 13px; flex: none; }
 
-/* ☰ › Open recent: a submenu that opens on click, beside the menu (below it on narrow screens) */
+/* ☰ › Open recent: a submenu beside the menu that opens on hover with a mouse, or on click (below the menu on narrow screens) */
 .menu-sub { position: relative; }
 .menu-sub .sub-chev { margin-left: auto; width: 12px; height: 12px; }
 #recentBtn.is-on { background: var(--c-hover); }
