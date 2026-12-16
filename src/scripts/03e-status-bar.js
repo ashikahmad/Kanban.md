@@ -78,7 +78,7 @@
                 badge.innerHTML = DB_ICON;
                 badge.append(t('draft.status'));
                 seg.append(badge, el('span', 'status-label', t('draft.statusText')));
-                const save = el('button', 'btn btn-ghost btn-sm status-chip', t('draft.saveAs'));
+                const save = el('button', 'btn btn-ghost btn-sm status-chip status-action', t('draft.saveAs'));
                 save.type = 'button';
                 save.addEventListener('click', openSaveAsDialog);
                 left.append(seg, save);
@@ -94,7 +94,7 @@
                     const lock = el('span', 'status-seg status-warn');
                     lock.innerHTML = LOCK_ICON;
                     lock.append(t('perm.status'));
-                    const allow = el('button', 'btn btn-ghost btn-sm status-chip', t('perm.allow'));
+                    const allow = el('button', 'btn btn-ghost btn-sm status-chip status-action', t('perm.allow'));
                     allow.type = 'button';
                     allow.addEventListener('click', allowEditCurrent);
                     left.append(lock, allow);

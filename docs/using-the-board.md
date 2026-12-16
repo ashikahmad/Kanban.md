@@ -70,8 +70,9 @@ Archiving moves a task from `kanban.md` into `archive.md`. It is always a manual
 
 - **A board's name is its `# title`**, the first line of `kanban.md`. Every browser, agent and git sees the same name. A board with no title (or the generator's `# Kanban Board`) shows as *Untitled*, with its folder under the name so several untitled boards can be told apart. Burger menu → **Rename board** rewrites that line and nothing else. A name you gave a project in an older version is written into its `# title` once, the first time you open it.
 - **Open boards.** The dropdown in the top bar lists the boards you have open (drafts, folders and web boards), newest first, each with its type, where it lives, and a × to close it. Its footer starts a **New draft board**, opens a folder, or opens a board from a web address. Open boards come back after a reload, and the board you used last reopens. Closing the last open board starts a fresh draft.
-- **☰ › Open recent** lists the boards you closed, newest first, with when you last opened them. A lock beside a folder means Chrome or Edge wants a new OK before the app may edit it again: picking it asks first, and **Open read-only** shows it without that permission (the status bar then has **Allow edit**). A folder with a "!" is one Firefox or Safari cannot remember between visits: pick it again to open it. **Clear recent** forgets closed folders and web boards, never drafts, since those only live in this browser.
-- **Remove from list** (burger menu) forgets a folder or web board; its files stay where they are.
+- **☰ › Open recent** (it opens on hover, like a native menu) lists the boards you closed, newest first, with when you last opened them. A lock beside a folder means Chrome or Edge wants a new OK before the app may edit it again: picking it asks first, and **Open read-only** shows it without that permission (the status bar then has **Allow edit**). A folder with a "!" is one Firefox or Safari cannot remember between visits: pick it again to open it. **Clear recent** forgets closed folders and web boards, never drafts, since those only live in this browser.
+- **Close board** (burger menu) does the same as the × in the dropdown: the board moves to Open recent.
+- The **trash icon** beside an Open recent entry forgets a folder or web board; its files stay where they are. On a draft it deletes the draft, after asking, since a draft only lives in this browser.
 
 The bottom of the burger menu links to the Kanban.md website and to its source on GitHub.
 
@@ -93,7 +94,7 @@ Because edits are written as minimal patches, changing one card touches only tha
 
 ## Viewing a board from the web
 
-Add `?board=` and the address of a `kanban.md` to the app's address to open that board read-only. This project's own board, for example: [`app/?board=../board/kanban.md`](https://ashikahmad.github.io/Kanban.md/app/?board=../board/kanban.md). You can also pick **Open from a web address…** in the burger menu (or the link under **Get Started**) and paste the address: a `kanban.md` file, its folder, or a GitHub link to it.
+Add `?board=` and the address of a `kanban.md` to the app's address to open that board read-only. This project's own board, for example: [`app/?board=../board/kanban.md`](https://ashikahmad.github.io/Kanban.md/app/?board=../board/kanban.md). You can also pick **Open from a web address…** in the burger menu or the board dropdown and paste the address into its dialog: a `kanban.md` file, its folder, or a GitHub link to it.
 
 - **Read-only.** You can browse, search, filter, open the archive and share a task. Nothing can be added, moved, edited or archived, and nothing is saved. The status bar at the bottom shows *Read-only*, the address the board comes from and when it was read; the burger menu's folder item switches to a project folder on your device, to edit a board of your own.
 - **The address** can be relative to the app (`../board/kanban.md`), a folder (`../board/` means the `kanban.md` in it), or a full `https://` address. A link to a file's page on github.com is turned into the raw file. `archive.md`, and the backlog file if the board names one, are read from the same folder when they exist.
@@ -125,7 +126,7 @@ Add `?board=` and the address of a `kanban.md` to the app's address to open that
 
 ## The top bar
 
-- **☰ Burger menu** (left): New draft board, Open folder, Open from a web address, Open recent, Save as (drafts), Archives, Columns, Rename board, Delete draft board or Remove from list, Language, a link to the Kanban.md website, and the optional features above.
+- **☰ Burger menu** (left): New draft board, Open folder, Open from a web address, Open recent, Save as (drafts), Archives, Columns, Rename board, Close board, Language, a link to the Kanban.md website, and the optional features above.
 - **Board switcher** (the open boards), **search** and **filters**.
 - **+ Task** creates a task.
 - **◐ Theme** (right).

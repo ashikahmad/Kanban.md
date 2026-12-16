@@ -43,7 +43,7 @@
         .btn:disabled { opacity: 0.45; cursor: default; }
         .ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
-        input[type="text"], input[type="date"], select, textarea {
+        input[type="text"], input[type="url"], input[type="date"], select, textarea {
             width: 100%;
             height: var(--control-h);
             padding: 0 var(--s-3);

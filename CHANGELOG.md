@@ -2,6 +2,19 @@
 
 ## 2.2.0 (2026-12-16)
 
+### Fixed: design review of the board switcher, drafts, open-from-URL and keyboard work
+
+- Cancel buttons said "Don't open" in every board dialog (Save as, Rename, Delete draft, the folder dialogs). They say Cancel again; only the shared-board screen says Don't open.
+- On phones the board dropdown opened off the left edge of the screen. It now stays inside the window wherever the header puts the switcher.
+- The installed app's title bar takes the header's colour, light or dark, instead of bright blue. The unfinished window-controls-overlay mode is gone from the manifest.
+- **Open from a web address…** asks in the app's own dialog, with the reason under the field when an address is refused. Save as names a folder that already has a board in a dialog that offers another folder, instead of a browser alert.
+- **☰ › Close board** replaces Remove from list and does what the dropdown's × does. Each Open recent entry has a trash icon: a folder or web board is forgotten (files untouched), a draft is deleted after asking. Open recent opens on hover, and Clear recent only shows when there is something to clear.
+- The served board is marked as the current one in the dropdown, and the dropdown and burger menu use the same "Open folder" wording.
+- Moving a card with Shift+arrow is announced to screen readers, with where it went ("TASK-003 moved to In Progress, 2 of 7").
+- The discard dialog says **Keep editing** and shows that D discards. Dialogs keep the destructive button on the left and the safe choice in the primary spot. Deleting a draft says "one task" or that an empty draft loses nothing.
+- The keyboard shortcuts dialog uses one key column for every section, so descriptions no longer wrap.
+- Save as and Allow edit in the status bar read as actions. In dark mode the drop slot sits a shade darker, so it no longer looks like a blank card.
+
 ### Changed: filtering and search ease the board into place
 
 - Picking or clearing a filter, or typing in the search, no longer makes the board jump. Cards that stay slide to their new spots, cards that no longer match fade out where they were, and cards that come back fade in. The motion is short and quiet (under a fifth of a second).
