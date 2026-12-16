@@ -129,6 +129,11 @@
         .dd-opt:hover, .dd-opt:focus { background: var(--c-hover); }
         .dd-opt:focus-visible { background: var(--c-fill); outline: none; }
         .dd-opt[aria-selected="true"] { font-weight: 600; }
+        /* The selected option also carries a check at its trailing edge, so it stays clear while another row is hovered */
+        .dd-opt[aria-selected="true"]::after {
+            content: ""; flex: none; width: 14px; height: 14px; margin-left: auto; background: var(--c-accent);
+            -webkit-mask: var(--check-mask) center / contain no-repeat; mask: var(--check-mask) center / contain no-repeat;
+        }
         .dd .prio { cursor: inherit; }
         .dd-compact { min-width: 120px; }
         .dd-compact .dd-trigger { height: 28px; font-size: var(--fs-sm); }
